@@ -1,0 +1,54 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "nimaki"
+dynamic = ["version"]
+description = "Mermaid text to SVG diagrams, with no browser and no Node: nimaki, a port of Pele to Nim"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.10"
+
+[project.urls]
+Repository = "https://github.com/pietroppeter/nimaki"
+
+[dependency-groups]
+dev = ["pytest"]
+
+# One version for the Nim and the Python package (decision 0020).
+[tool.hatch.version]
+path = "../nimaki.nimble"
+pattern = 'version\s+= "(?P<version>[^"]+)"'
+
+# hatch_build.py compiles the Nim library into the package.
+[tool.hatch.build.targets.wheel.hooks.custom]
+
+# uv builds the package again when the Nim changes, not only the Python.
+[tool.uv]
+cache-keys = [
+  { file = "pyproject.toml" },
+  { file = "hatch_build.py" },
+  { file = "../nimaki.nimble" },
+  { file = "../nim.cfg" },
+  { file = "../deps.lock" },
+  { file = "../tools/cabi.nim" },
+  { file = "../src/**/*.nim" },
+]
+
+# The wheels of every platform (.github/workflows/wheels.yml). One wheel serves every Python 3 of
+# its platform: the oldest builds it, then the oldest and the newest test it.
+[tool.cibuildwheel]
+build = ["cp310-*", "cp315-*"]
+archs = ["auto64"]
+test-requires = ["pytest"]
+test-command = "pytest {project}/python/tests"
+
+# Linux builds in containers, on a copy of the checkout: wheels.yml puts Nim inside it
+[tool.cibuildwheel.linux]
+environment = { NIM_HOME = "/project/build/nim" }
+
+# as hatch_build.py builds it
+[tool.cibuildwheel.macos]
+environment = { MACOSX_DEPLOYMENT_TARGET = "11.0" }
