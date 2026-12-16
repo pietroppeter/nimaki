@@ -721,6 +721,17 @@
           "pr": "49"
         },
         {
+          "id": "python",
+          "kind": "tooling",
+          "title": "A Python package",
+          "what": "nimaki for Python programs, with no Nim and no Node to install: a package over the C ABI (python/, decision 0024), tested in CI, and a wheel for each platform (Linux with glibc and musl, macOS, Windows), each checked against Pele on its own platform and attached to releases. Proposed in a pull request from a fork, with the work in it. Publishing on PyPI waits for Pietro.",
+          "done_when": "Every wheel draws the whole corpus identical to Pele on the platform it is for, and CI runs the package's tests.",
+          "owner": "Python package",
+          "status": "done",
+          "post": "a-wheel-for-python",
+          "pr": ""
+        },
+        {
           "id": "follow-pele",
           "kind": "tooling",
           "title": "Following Pele",

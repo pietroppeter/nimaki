@@ -1,0 +1,57 @@
+{
+  "about": "The wheels of one run of .github/workflows/wheels.yml, and tests/cabi/smoke.py on an Apple silicon Mac before -ffp-contract=off.",
+  "run": "https://github.com/tmnd1991/nimaki/actions/runs/49928240358",
+  "cases": 2234,
+  "wheels": [
+    {
+      "platform": "Linux, glibc, arm64",
+      "needs": "glibc 2.17 or later",
+      "file": "nimaki-0.2.0-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+      "bytes": 2690501
+    },
+    {
+      "platform": "Linux, glibc, x86-64",
+      "needs": "glibc 2.17 or later",
+      "file": "nimaki-0.2.0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "bytes": 2875867
+    },
+    {
+      "platform": "Linux, musl, arm64",
+      "needs": "musl 1.2 or later",
+      "file": "nimaki-0.2.0-py3-none-musllinux_1_2_aarch64.whl",
+      "bytes": 2755122
+    },
+    {
+      "platform": "Linux, musl, x86-64",
+      "needs": "musl 1.2 or later",
+      "file": "nimaki-0.2.0-py3-none-musllinux_1_2_x86_64.whl",
+      "bytes": 2907299
+    },
+    {
+      "platform": "Windows, x86-64",
+      "needs": "Windows",
+      "file": "nimaki-0.2.0-py3-none-win_amd64.whl",
+      "bytes": 2739891
+    },
+    {
+      "platform": "macOS, arm64",
+      "needs": "macOS 11 or later",
+      "file": "nimaki-0.2.0-py3-none-macosx_11_0_arm64.whl",
+      "bytes": 2024655
+    },
+    {
+      "platform": "macOS, x86-64",
+      "needs": "macOS 11 or later",
+      "file": "nimaki-0.2.0-py3-none-macosx_11_0_x86_64.whl",
+      "bytes": 2200276
+    }
+  ],
+  "halfTyped": {
+    "texts": 13404,
+    "different": 0
+  },
+  "appleSiliconBefore": {
+    "cases": 2256,
+    "different": 3
+  }
+}

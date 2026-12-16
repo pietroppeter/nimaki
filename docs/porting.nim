@@ -124,6 +124,14 @@ identical to Node on 200,000 inputs.
 """, nkWarning, "Math functions"
 
 nbNote """
+JavaScript rounds after the multiplication and again after the sum in `a * b + c`. On arm64 a C
+compiler may fuse the two into one instruction that rounds once, so the last bit differs and a
+`ceil` makes it a pixel. `jsmath.nim` turns that off for the whole C build (`-ffp-contract=off`);
+a program that overrides the C compiler's flags must keep it
+([A wheel for Python](../devlog/a-wheel-for-python/)).
+""", nkWarning, "Fused multiply-add"
+
+nbNote """
 `Math.max` and `Math.min` return NaN when any argument is NaN; Nim's `max` and `min` do not.
 Pele's layout uses NaN for *unknown* (`hint`, `key`). Use `jsMax`/`jsMin` where NaN can reach.
 """, nkWarning, "NaN"
