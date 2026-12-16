@@ -1,0 +1,101 @@
+name: Python wheels
+
+# Builds the Python package (python/) for every platform with cibuildwheel, and checks each wheel
+# as it would be installed: the package's tests, and every case of the corpus against Pele. The
+# wheels are kept with the run; when Pietro publishes a release, they are attached to it, as the
+# JavaScript files are (decisions 0023 and 0024).
+on:
+  pull_request:
+    paths:
+      - "python/**"
+      - "src/**"
+      - "corpus/**"
+      - "reference/PIN"
+      - "reference/fetch.sh"
+      - "tools/cabi.nim"
+      - "tools/common.nim"
+      - "tools/oracle.mjs"
+      - "tools/setup.sh"
+      - "deps.lock"
+      - "nim.cfg"
+      - "config.nims"
+      - "nimaki.nimble"
+      - ".github/workflows/wheels.yml"
+  release:
+    types: [published]
+  workflow_dispatch:
+
+concurrency:
+  group: wheels-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  wheels:
+    name: ${{ matrix.platform }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: linux-x86_64, runner: ubuntu-24.04 }       # glibc and musl (Alpine)
+          - { platform: linux-aarch64, runner: ubuntu-24.04-arm }  # glibc and musl (Alpine)
+          - { platform: macos-arm64, runner: macos-26 }
+          - { platform: macos-x86_64, runner: macos-15-intel }
+          - { platform: windows-x86_64, runner: windows-2025 }
+    defaults:
+      run:
+        shell: bash
+    env:
+      NIM_HOME: ${{ github.workspace }}/build/nim   # in the checkout, which the Linux containers copy
+      # the build of Nim 2.2.14, CI's version (decision 0015), so that a tag always gives the same wheels
+      NIM_NIGHTLY: 2026-10-28-version-2-2-c5c2337564e347bb8252a510c79a74817a670231
+      NIM_PREFIX: nim-2.2.14-
+    steps:
+      - uses: actions/checkout@v4
+
+      # elsewhere tools/setup.sh installs Nim
+      - uses: jiro4989/setup-nim-action@v2
+        if: runner.os == 'Windows'
+        with:
+          nim-version: "2.2.14"
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+
+      # Node runs the oracle: the pinned Pele npm package (reference/PIN)
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - run: sh tools/setup.sh
+
+      # before the build: the Linux wheels are tested in containers, which have no Node
+      - name: Pele's answers
+        run: python3 python/tests/pele.py || python python/tests/pele.py
+
+      - name: Build and test the wheels
+        uses: pypa/cibuildwheel@v4.4.0
+        with:
+          package-dir: python
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheels-${{ matrix.platform }}
+          path: wheelhouse/*.whl
+
+  release:
+    if: github.event_name == 'release'
+    needs: wheels
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write   # to attach files to the release
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wheels-*
+          merge-multiple: true
+      - run: gh release upload "$TAG" *.whl --clobber --repo "$GITHUB_REPOSITORY"
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
