@@ -20,6 +20,8 @@ takes the whole character. No case of difftest or of the fuzzer draws differentl
 and leaves them out of its comparison.
 Where Pele counts in UTF-16 on purpose (`/\W/g` in use case ids, the fill character of a treemap
 format), the port keeps a hand-written scanner that counts the same way.
+One model shows the difference: in a sequence diagram's `link A: 😀@ url`, with an emoji right before
+the `@`, Pele leaves half of it in the link's name and nimaki leaves none. The drawing is the same.
 
 ### Captures inside a repeated group
 

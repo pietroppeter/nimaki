@@ -81,7 +81,7 @@ type Walk* = object
   ## parts point at each other stays as small as the Nim one. Without it (tools/parsediff.nim),
   ## each is written in full, and only a cycle is cut, as `"$cycle"`, as tools/oracle.mjs does.
   share*: bool
-  budget*: int      ## with share: how much may be written (a node, or a character of a string,
+  budget*: int      ## how much may be written (a node, or a character of a string,
                     ## is one), past which ModelTooLarge is raised; 0 for no limit
   path: seq[Mark]   ## the refs above the one being written
   ids: Ids
@@ -102,6 +102,27 @@ proc spend(w: var Walk, n: int) =
 proc onPath(w: Walk, p: Mark): bool =
   for q in w.path:
     if same(q, p): return true
+
+template writeRef(x, path, written: untyped) =
+  ## The result of a `dump` of the ref `x`: `written`, unless it was met before (see `Walk`).
+  let p = mark(x)
+  if path.share:
+    when defined(js):
+      let known = path.ids.idOf(p)
+      if not known.isUndef: return %*{"$ref": known.to(int)}
+    else:
+      if p in path.ids: return %*{"$ref": path.ids[p]}
+    inc path.next
+    let id = path.next
+    when defined(js): path.ids.setId(p, id)
+    else: path.ids[p] = id
+    result = written
+    if result.kind == JObject: result["$id"] = %id
+    return
+  if path.onPath(p): return %"$cycle"
+  path.path.add p
+  result = written
+  discard path.path.pop()
 
 proc dump[T](x: T, path: var Walk): JsonNode
 
@@ -194,12 +215,16 @@ proc c4Common(x: C4Element | C4Rel, path: var Walk): JsonNode =
 
 proc dump(x: C4Element, path: var Walk): JsonNode =
   ## Pele's shape or boundary: its optional texts held in a table, and a `uid` of the port's
-  ## own, so that tables can key elements by identity in either backend.
+  ## own, so that tables can key elements by identity in either backend. A boundary inside one
+  ## of the same id is its own parent.
+  path.spend(20)   # about what its fields are
   if x == nil: return newJNull()
-  result = c4Common(x, path)
-  result["parent"] = dump(x.parent, path)
-  if x.kind != "": result["kind"] = %x.kind
-  if x.nodeType != "": result["nodeType"] = %x.nodeType
+  writeRef(x, path):
+    var element = c4Common(x, path)
+    element["parent"] = dump(x.parent, path)
+    if x.kind != "": element["kind"] = %x.kind
+    if x.nodeType != "": element["nodeType"] = %x.nodeType
+    element
 
 proc dump(x: C4Rel, path: var Walk): JsonNode =
   ## Pele's relationship: its optional texts held in a table; `typ` and `start` are Pele's
@@ -378,24 +403,7 @@ proc dump[T](x: T, path: var Walk): JsonNode =
   when T is YamlValue: dumpYaml(x)
   elif T is ref:
     if x == nil: return newJNull()
-    let p = mark(x)
-    if path.share:
-      when defined(js):
-        let known = path.ids.idOf(p)
-        if not known.isUndef: return %*{"$ref": known.to(int)}
-      else:
-        if p in path.ids: return %*{"$ref": path.ids[p]}
-      inc path.next
-      let id = path.next
-      when defined(js): path.ids.setId(p, id)
-      else: path.ids[p] = id
-      result = dump(x[], path)
-      if result.kind == JObject: result["$id"] = %id
-      return
-    if path.onPath(p): return %"$cycle"
-    path.path.add p
-    result = dump(x[], path)
-    discard path.path.pop()
+    writeRef(x, path): dump(x[], path)
   elif T is string: %x
   elif T is StrKey: %string(x)   # a string key that hashes quickly (js.nim)
   elif T is bool: %x
@@ -548,11 +556,11 @@ proc plain(j: JsonNode): JsonNode =
     for v in j.elems.mitems: result.add plain(v)
   else: result = j
 
-proc modelJson*(m: ParsedModel): JsonNode =
+proc modelJson*(m: ParsedModel, budget = 0): JsonNode =
   ## The model `parse` returned, as JSON in the shape of Pele's model: a Map is an object, a Set
   ## an array, a part met again inside itself `"$cycle"`, an undefined number null. With
-  ## `type` and `mermaidType`, as Pele's `parse` adds them.
-  result = plain(dumpModel(m))
+  ## `type` and `mermaidType`, as Pele's `parse` adds them. `budget`: see `Walk`.
+  result = plain(dumpModel(m, budget = budget))
   if result.kind != JObject: result = newJObject()
   result["type"] = %m.diagramType
   result["mermaidType"] = %m.mermaidType
