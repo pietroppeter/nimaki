@@ -5,6 +5,11 @@
 ## and atan2 (fdlibm.nim). The JavaScript build calls V8's own.
 import std/math as nm
 
+when not defined(js) and not defined(vcc):
+  # On arm64, C compilers may fuse a * b + c into one instruction, which rounds once where
+  # JavaScript rounds twice: a gantt came out a pixel wider. The flag holds for every C file.
+  {.passC: "-ffp-contract=off".}
+
 when defined(js):
   func sin*(x: float): float {.inline.} = nm.sin(x)
   func cos*(x: float): float {.inline.} = nm.cos(x)

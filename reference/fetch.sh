@@ -9,8 +9,7 @@
 #   reference/fetch.sh diagrammari  the pinned diagrammari (not in "all") -> reference/diagrammari/
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# shellcheck disable=SC1091
-source <(grep -E '^[A-Z_]+=' "$here/PIN")
+eval "$(grep -E '^[A-Z_]+=' "$here/PIN")"   # not `source <(...)`: macOS's own bash, 3.2, reads nothing from it
 what="${1:-all}"
 
 if [[ "$what" == all || "$what" == source ]]; then
