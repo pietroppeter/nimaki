@@ -1,9 +1,9 @@
 ## nimaki as a shared library with a C ABI, for other languages: Python through ctypes, or
 ## anything that can call C. Not a port of a file of Pele. Build it with
 ##
-##   nim c --app:lib -d:release --mm:orc --threads:on -o:build/cabi/libnimaki.so src/nimaki/capi.nim
+##   nim r tools/cabi.nim --build
 ##
-## (`tools/cabi.nim` does that and runs the Python smoke test). The header is `capi.h`, beside
+## (without `--build` it runs the Python smoke test too; it has the flags a host needs). The header is `capi.h`, beside
 ## this file. Five functions, JSON in and JSON out, as diagrammari's own C ABI is:
 ##
 ##   nimaki_render(request) -> answer     both UTF-8 JSON text; free the answer with nimaki_free
@@ -73,7 +73,7 @@ proc answer*(request: JsonNode, parsing = false): JsonNode =
   try:
     if parsing:
       let m = parse(source.getStr, toOptions(request{"options"}))
-      let model = modelJson(m)
+      let model = modelJson(m, budget = 2_000_000)   # as jsapi.nim
       return %*{"ok": true, "type": m.diagramType, "mermaidType": m.mermaidType, "model": model}
     let r = render(source.getStr, toOptions(request{"options"}))
     var links = newJArray()
@@ -83,7 +83,9 @@ proc answer*(request: JsonNode, parsing = false): JsonNode =
   except PeleError as e:
     %*{"ok": false, "type": (if e.diagramType.len > 0: %e.diagramType else: newJNull()),
        "code": e.code, "message": e.msg, "line": e.line, "column": e.column, "snippet": e.snippet}
-  except CatchableError as e:
+  except ModelTooLarge as e:   # each level of nested blocks is written with all it holds
+    %*{"ok": false, "type": nil, "code": "limit", "message": e.msg, "line": 0, "column": 0, "snippet": ""}
+  except Exception as e:  # a Defect too: one that left the library would end the host
     %*{"ok": false, "type": nil, "code": "internal", "message": e.msg, "line": 0, "column": 0, "snippet": ""}
 
 var drawing: Lock
@@ -94,16 +96,25 @@ proc shared(s: string): cstring =
   result = cast[cstring](allocShared0(s.len + 1))
   if s.len > 0: copyMem(result, unsafeAddr s[0], s.len)
 
+proc answerText(request: cstring, parsing: bool): string =
+  try:
+    $answer(if request.isNil: newJNull() else: parseJson($request), parsing)
+  except Exception as e:
+    $(%*{"ok": false, "type": nil, "code": "request", "message": "the request is not JSON: " & e.msg,
+         "line": 0, "column": 0, "snippet": ""})
+
 proc respond(request: cstring, parsing: bool): cstring =
   var text: string
-  try:
-    let req = if request.isNil: newJNull() else: parseJson($request)
-    withLock drawing:
-      text = $answer(req, parsing)
-  except CatchableError as e:
-    text = $(%*{"ok": false, "type": nil, "code": "request", "message": "the request is not JSON: " & e.msg,
-                "line": 0, "column": 0, "snippet": ""})
+  withLock drawing:
+    text = answerText(request, parsing)
+    GC_fullCollect()   # see below
   shared(text)
+
+# Nim keeps, for each thread, a list of the objects that may be part of a cycle, to free them
+# later. nimaki's globals outlive a call, so the next thread could free an object still on the list
+# of the last one, and crash. Each thread empties its list before it lets go of the lock, and the
+# thread that loads the library does it here.
+GC_fullCollect()
 
 proc nimaki_render(request: cstring): cstring {.exportc, dynlib, cdecl.} = respond(request, false)
 

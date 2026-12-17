@@ -44,8 +44,9 @@ nbText: &"""
   fallback, so a page restyles it, light or dark, without drawing it again; Mermaid's own themes
   are ignored, as in Pele. [Theming](theming/) lists the variables and how to set them.
 - **Small to depend on**: `requires "nimaki == 0.2.0"`, and its only dependency is nitely's pure
-  Nim `regex` (with its Unicode tables). From other languages, a C interface (`nimaki_render`) does the same through a
-  shared library.
+  Nim `regex` (with its Unicode tables). From Python, the package in
+  [`python/`](https://github.com/pietroppeter/nimaki/tree/main/python) (`nimaki.render`); from
+  other languages, a C interface (`nimaki_render`) does the same through a shared library.
 - **Exact.** Each build draws the same bytes as [Pele](https://github.com/obsidianmd/pele) on all
   {corpusCount.thousands} test diagrams of the corpus, and every diagram on this site is checked
   against Pele when the site is built.
@@ -73,7 +74,7 @@ flowchart TD
 
 nbCards "the two builds":
   nbCard("In a native program", "devlog/a-c-abi/", "the native build", nkNim):
-    nbText "`import nimaki` and `render(text).svg` in Nim, or `nimaki_render` from C, Python or any language that can call C."
+    nbText "`import nimaki` and `render(text).svg` in Nim, `nimaki.render(text).svg` in Python, or `nimaki_render` from any language that can call C."
   nbCard("In a web page", "playground/", "the JavaScript build", nkInfo):
     nbText "Load `nimaki.js` and call `nimaki.render` or `nimaki.mount`, the same functions as Pele's. The playground draws with it in your browser."
 

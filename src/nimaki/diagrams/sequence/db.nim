@@ -212,8 +212,15 @@ proc addALink*(db: SeqDb, actorId: string, text: SeqText) =
   let actor = db.actors.getOrDefault(actorId, nil)
   if actor == nil: return
   let sep = text.text.find('@')
-  # slice(0, sep - 1) and slice(sep + 1); without an `@`, slice(0, -2) and the whole text.
-  let stop = if sep >= 1: sep - 1 elif sep == 0: 0 else: max(0, text.text.len - 2)
+  # slice(0, sep - 1) and slice(sep + 1). An `@` that comes first gives slice(0, -1), none
+  # slice(0, -2) and the whole text: both count from the end. They count UTF-16 units: a
+  # character of four bytes is two of them, any other is one.
+  var stop = if sep > 0: sep else: text.text.len
+  var units = if sep >= 0: 1 else: 2
+  while units > 0 and stop > 0:
+    dec stop
+    while stop > 0 and (ord(text.text[stop]) and 0xC0) == 0x80: dec stop
+    units -= (if ord(text.text[stop]) >= 0xF0: 2 else: 1)
   actor.links[jsTrim(text.text[0 ..< stop])] = newJString(jsTrim(text.text[sep + 1 .. ^1]))
 
 proc addProperties*(db: SeqDb, actorId: string, text: SeqText) =

@@ -8,7 +8,8 @@ name: Pages
 # - changes: what a pull request changes. When it changes no code (only docs/, a post, the
 #   roadmap), checks and suites are skipped: the pages job still draws every diagram of the site
 #   with nimaki and with Pele.
-# - checks: the referee in C and JavaScript, the fuzzers, the tests, the C library.
+# - checks: the referee in C and JavaScript, the fuzzers, the tests, the C library, the Python
+#   package.
 # - suites: Pele's own test suites on nimaki's JavaScript build, in two parts on two machines.
 # - pages: builds and checks the site. Deploy waits for this job only, so a merge reaches the
 #   site without waiting for the checks, which its pull request already passed on the same code.
@@ -197,6 +198,12 @@ jobs:
       # of the corpus, through the library, against Pele in Node)
       - name: C ABI
         run: nim r tools/cabi.nim
+
+      # The Python package (python/), built and installed by uv: its tests, and the corpus against
+      # Pele. The wheels of the other platforms are built by wheels.yml.
+      - uses: astral-sh/setup-uv@v7
+      - name: Python package
+        run: uv run --project python pytest python/tests
 
       # Once a week: has Pele released past the pin? A red weekly run is the signal to follow it
       # (tools/followpele.nim prints the files a new release touches and their Nim ports).

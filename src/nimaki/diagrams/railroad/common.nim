@@ -140,7 +140,9 @@ proc parseGrammar*(src: string, types: seq[TokenType], meta: int,
     if kind == meta:
       let title = titleValue(r.take())
       let quote = if title.len > 0: title[0] else: '\0'
-      result.title = if (quote == '"' or quote == '\'') and title.endsWith(quote): unquote(title) else: title
+      result.title = if (quote == '"' or quote == '\'') and title.endsWith(quote):
+          (if title.len > 1: unquote(title) else: "")   # a quote alone: slice(1, -1) is ""
+        else: title
     elif kind == meta + 1:
       result.accTitle = accTitleValue(r.take())
     elif kind == meta + 2:
