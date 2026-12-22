@@ -39,11 +39,15 @@ uv add nimaki   # or: pip install nimaki
 ```python
 import nimaki
 
-drawing = nimaki.render("pie\n  \"Dogs\" : 386\n  \"Cats\" : 85")
-print(drawing.svg)   # in a notebook, `drawing` shows as a picture
+drawing = nimaki.render("""
+pie
+  "Dogs" : 386
+  "Cats" : 85
+""")
+print(drawing.svg)
 ```
 
-The wheels need no Nim and no Node. More in [`python/README.md`](python/README.md).
+In a notebook, `drawing` shows as a picture. The package needs no Nim and no Node. More in [`python/README.md`](python/README.md).
 
 ## What it does
 
