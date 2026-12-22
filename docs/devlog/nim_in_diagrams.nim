@@ -1,6 +1,6 @@
 ## devlog: 22 Dec 2026 A | Nim, in diagrams | nimaki is written in Nim, so on the day it is announced on the Nim forum it draws the language that made it: where Nim comes from, how its two compilers turn text into a program, how it frees memory, and where nimaki sits among Nim's packages.
 ## kind: article
-import std/[os, strformat, strutils, json, tables, options, algorithm, sequtils]
+import std/[os, strformat, strutils, json, tables, options, algorithm, sequtils, math]
 import nimib
 import ../blocks, ../site, ../pele
 
@@ -95,31 +95,110 @@ bytes when this page was built.
 
 ## A short history
 
-Nim was first called Nimrod; it took its short name with version 0.10.2 at the end of 2014. A
-*timeline* diagram puts each year in a column and the events of that year under it.
+Nim began in 2008 as Nimrod, the work of Andreas Rumpf, and took its short name with version
+0.10.2 at the end of 2014. A *timeline* diagram puts each year in a column and the events of that
+year under it.
 """
 
-show """timeline
-    title Nim, from its new name to Nim 3
-    2014 : Nimrod is renamed Nim (0.10.2)
-    2019 : Nim 1.0, a promise of stability
-    2020 : ARC, a memory manager by counting (1.2)
-         : ORC, the same with a cycle collector (1.4)
-    2023 : Nim 2.0, ORC by default
-    2024 : Nim 2.2
-         : Nimony, the next compiler, begins
-    2025 : Nimony 0.2
-    2026 : NimConf, online, on 20 June
-         : Nim 2.4, incremental builds
-         : Nimony 0.6.4
-         : nimaki is announced
-""", "Nim's story since its rename, drawn by nimaki."
+# Nim at FOSDEM, Brussels' free software weekend (early February every year): the talks about Nim
+# or about projects built with it, and the stand of 2018, as tabelline's story "FOSDEM, twenty-six
+# times" lists them (copied in fosdem.csv). One line per year goes first in that year's column.
+var fosdem = initOrderedTable[string, seq[(string, string, string, string)]]()   # year: (kind, title, by, url)
+for line in lines(here / "fosdem.csv"):
+  if line.startsWith('#') or line.startsWith("year,"): continue
+  var row: seq[string]
+  var cell = ""
+  var quoted = false
+  for c in line:
+    if c == '"': quoted = not quoted
+    elif c == ',' and not quoted: row.add cell; cell = ""
+    else: cell.add c
+  row.add cell
+  fosdem.mgetOrPut(row[0], @[]).add (row[1], row[3], row[4], row[6])
+proc fosdemLine(year: string): string =
+  let items = fosdem[year]
+  let talks = items.countIt(it[0] != "stand")
+  if talks == 0: "FOSDEM, a Nim stand in Brussels"
+  elif year == "2022": &"FOSDEM, a Nim devroom online, {talks} talks"
+  elif talks == 1: "FOSDEM, one talk"
+  else: &"FOSDEM, {talks} talks"
+let fosdemTalks = toSeq(fosdem.values).mapIt(it.countIt(it[0] != "stand")).foldl(a + b)
+
+let history = {
+  "2008": @["First commit, Initial import (22 June)", "First release (23 June)"],
+  "2009": @["Nimrod announced on python-list (8 May)", "0.8.6, the compiler now written in Nimrod"],
+  "2010": @["Dominik Picheta's first commit (22 March)"],
+  "2014": @["Nimrod is renamed Nim (0.10.2)"],
+  "2015": @["The first Nim event, in Kyiv (14 and 15 November)"],
+  "2018": @[],
+  "2019": @["Nim 1.0, a promise of stability"],
+  "2020": @["ARC, a memory manager by counting (1.2)", "NimConf 2020, online (20 June)",
+            "ORC, the same with a cycle collector (1.4)"],
+  "2021": @["NimConf 2021 (26 June)"],
+  "2022": @["NimConf 2022 (22 October)"],
+  "2023": @["Nim 2.0, ORC by default"],
+  "2024": @["Nimony, the next compiler, begins", "Nim 2.2", "NimConf 2024 (26 October)"],
+  "2025": @["Nimony 0.2"],
+  "2026": @["NimConf 2026 (20 June)", "Nim 2.4, incremental builds", "Nimony 0.6.4",
+            "nimaki is announced"]}
+var timeline = "timeline\n    title Nim, from its first commit to Nim 3\n"
+for (year, events) in history:
+  var all = events
+  if fosdem.hasKey(year): all.insert fosdemLine(year), 0
+  for i, ev in all:
+    timeline.add (if i == 0: "    " & year else: "        ") & " : " & ev & "\n"
+show timeline, "Nim's story from its first commit, drawn by nimaki."
+
+nbText: &"""
+A timeline holds text, not links, so here is where each event can be read:
+
+| When | What | Read it |
+|---|---|---|
+| 22 Jun 2008 | the first commit, by Andreas Rumpf | [405b860](https://github.com/nim-lang/Nim/commit/405b86068e6a3d39970b9129ceec0a9108464b28) |
+| 23 Jun 2008 | the first release | [916c25f](https://github.com/nim-lang/Nim/commit/916c25f9a70b68eb7a5e2c45d7cc2e10c6e3a525) |
+| 8 May 2009 | Nimrod announced on Python's mailing list | [python-list](https://mail.python.org/pipermail/python-list/2009-May/536904.html) |
+| 21 Dec 2009 | 0.8.6, the oldest post on Nim's blog | [the post](https://nim-lang.org/blog/2009/12/21/version-086-released.html) |
+| 22 Mar 2010 | the first commit of Dominik Picheta (dom96) | [c6b4d0e](https://github.com/nim-lang/Nim/commit/c6b4d0e5ccd45ed3ac2414161b567e0135b277f4) |
+| 29 Dec 2014 | 0.10.2, Nimrod becomes Nim | [the post](https://nim-lang.org/blog/2014/12/29/version-0102-released.html) |
+| 14 Nov 2015 | the first Nim event, Kyiv | [the post](https://nim-lang.org/blog/2015/10/16/first-nim-conference.html) |
+| 23 Sep 2019 | Nim 1.0 | [the post](https://nim-lang.org/blog/2019/09/23/version-100-released.html) |
+| 3 Apr 2020 | Nim 1.2, with ARC | [the post](https://nim-lang.org/blog/2020/04/03/version-120-released.html) |
+| 20 Jun 2020 | NimConf 2020 | [the post](https://nim-lang.org/blog/2020/05/14/nim-conference.html) |
+| 16 Oct 2020 | Nim 1.4, with ORC | [the post](https://nim-lang.org/blog/2020/10/16/version-140-released.html) |
+| 26 Jun 2021 | NimConf 2021 | [the post](https://nim-lang.org/blog/2021/06/11/nim-conference.html) |
+| 22 Oct 2022 | NimConf 2022 | [the post](https://nim-lang.org/blog/2022/10/21/nim-conference.html) |
+| 1 Aug 2023 | Nim 2.0 | [the post](https://nim-lang.org/blog/2023/08/01/nim-v20-released.html) |
+| 6 Jul 2024 | Nimony's first commit | [the repository](https://github.com/nim-lang/nimony) |
+| 2 Oct 2024 | Nim 2.2 | [the post](https://nim-lang.org/blog/2024/10/02/nim-220-2010.html) |
+| 26 Oct 2024 | NimConf 2024 | [the post](https://nim-lang.org/blog/2024/10/23/nimconf-2024.html) |
+| 3 Nov 2025 | Nimony 0.2.0 | [the tag](https://github.com/nim-lang/nimony/releases/tag/v0.2.0) |
+| 20 Jun 2026 | NimConf 2026 | [the post](https://nim-lang.org/blog/2026/04/07/nimconf-2026.html) |
+| 28 Oct 2026 | Nim 2.4 | [the post](https://nim-lang.org/blog/2026/10/28/nim-240.html) |
+| 29 Nov 2026 | Nimony 0.6.4 | [the tag](https://github.com/nim-lang/nimony/releases/tag/v0.6.4) |
+
+FOSDEM is the free software weekend held in Brussels every February. Nim has been there since a
+stand in 2018: {fosdemTalks} talks about Nim, or about projects built with it, in the years drawn
+above, and a devroom of its own (a room with a day of talks on one subject) in 2022, online. The
+list comes from tabelline's story [FOSDEM, twenty-six times](https://pietroppeter.github.io/tabelline/stories/fosdem/),
+which reads FOSDEM's own schedules; every talk is folded here:
+"""
+
+nbFold "Nim at FOSDEM, every talk":
+  var md = "| Year | Talk | By |\n|---|---|---|\n"
+  for year, items in fosdem:
+    for (kind, title, by, url) in items:
+      let name = if kind == "stand": "The Nim stand" else: title.replace("|", "\\|")
+      md.add &"| {year} | [{name}]({url}) | {by} |\n"
+  nbText md
 
 nbText: """
+Nim's blog has a post for each NimConf above, and none for 2023 or 2025. The first commits are
+read from Nim's git history; the python-list message could not be opened from the machine this
+page was written on (its date is from a web search), so check it before quoting it.
+
 A *major version* (1.0, 2.0) is a promise about the language: code written for it keeps
 compiling. The versions in between (1.2, 2.2, 2.4) add features, and the patch releases (2.4.2,
-2.4.4) only fix bugs. The dates are those of the release posts on Nim's blog and of the tags in
-Nimony's repository, linked under *Sources*.
+2.4.4) only fix bugs.
 
 ## Nim in one picture
 
@@ -264,6 +343,97 @@ show """sequenceDiagram
 """, "How a Nimony plugin works, drawn by nimaki."
 
 nbText: """
+## Objects, and the new sum types
+
+Nim has two ways to make a value that can be one of several kinds. The first is *inheritance*:
+an object type can extend another (`of RootObj`), and a `method` picks the right code for the
+kind the value really is when the program runs. This runs on the page:
+"""
+
+nbCode:
+  type
+    Animal = ref object of RootObj
+      name: string
+    Dog = ref object of Animal
+    Cat = ref object of Animal
+      lives: int
+
+  method speak(a: Animal): string {.base.} = a.name & " makes a sound"
+  method speak(d: Dog): string = d.name & " says woof"
+  method speak(c: Cat): string = c.name & " says meow, with " & $c.lives & " lives"
+
+  for a in [Animal(Dog(name: "Rex")), Cat(name: "Tom", lives: 9)]:
+    echo a.speak
+
+nbText: """
+The second is a *sum type*: one type whose values come in a fixed set of shapes, each with its
+own fields. Nim always had them as *case objects*, with an enum to name the shapes; Nim 2.4 gives
+them a shorter form, where the shapes name themselves ([the 2.4 post](https://nim-lang.org/blog/2026/10/28/nim-240.html#sum-types)):
+
+```nim
+type
+  Node = ref object
+    case
+    of IntLit: intVal: int
+    of AddOp, SubOp:
+      leftOp, rightOp: Node
+
+proc eval(n: Node): int =
+  case n
+  of IntLit(v): v
+  of AddOp(a, b): eval(a) + eval(b)
+  of SubOp(a, b): eval(a) - eval(b)
+```
+
+That code needs Nim 2.4, newer than the 2.2 that builds this site, so it is shown and not run. A
+*class diagram* draws both: boxes are types, with their fields and procs, and a hollow arrow points
+from a type to the one it extends. A sum type's shapes are not subtypes, so they are drawn as its
+*branches*, joined to it by a line with a diamond (a part of the type):
+"""
+
+show """classDiagram
+    class RootObj
+    class Animal {
+        +name: string
+        +speak() string
+    }
+    class Dog {
+        +speak() string
+    }
+    class Cat {
+        +lives: int
+        +speak() string
+    }
+    RootObj <|-- Animal
+    Animal <|-- Dog
+    Animal <|-- Cat
+    class Node {
+        <<sum type>>
+        +eval() int
+    }
+    class IntLit {
+        <<branch>>
+        +intVal: int
+    }
+    class AddOp {
+        <<branch>>
+        +leftOp: Node
+        +rightOp: Node
+    }
+    class SubOp {
+        <<branch>>
+        +leftOp: Node
+        +rightOp: Node
+    }
+    Node *-- IntLit
+    Node *-- AddOp
+    Node *-- SubOp
+""", "Inheritance and a sum type, drawn by nimaki."
+
+nbText: """
+With inheritance, anyone can add a new kind later, in another module; with a sum type the list of
+shapes is closed, so the compiler can check that a `case` handles every one of them.
+
 ## How Nim frees memory
 
 Under ORC, every object a `ref` points to keeps a *reference count*: the number of places that
@@ -341,6 +511,32 @@ nbText: """
 Two lines of releases live side by side: 2.2.16 and 2.4.4 came out on the same day, 14 December
 2026, so a project that is not ready for 2.4 still gets its fixes.
 
+A *gantt chart* lays the same releases along a calendar: each bar is the time a release was the
+newest of its line, from its own release post to the next one (or to the day of this article).
+The two lines overlap from October, and Nimony's tags run beside them:
+"""
+
+show """gantt
+    title The releases of 2026
+    dateFormat YYYY-MM-DD
+    axisFormat %b
+    section version-2-2
+    2.2.8 :2026-02-23, 2026-04-24
+    2.2.10 :2026-04-24, 2026-09-08
+    2.2.12 :2026-09-08, 2026-10-28
+    2.2.14 :2026-10-28, 2026-12-14
+    2.2.16 :2026-12-14, 2026-12-22
+    section version-2-4
+    2.4.0 :2026-10-28, 2026-11-13
+    2.4.2 :2026-11-13, 2026-12-14
+    2.4.4 :2026-12-14, 2026-12-22
+    section Nimony
+    0.6.2 :2026-09-08, 2026-11-29
+    0.6.4 :2026-11-29, 2026-12-22
+""", "The releases of Nim and Nimony in 2026, drawn by nimaki."
+
+nbText: """
+
 ## The grammar of an import
 
 Nim's manual gives its grammar in a notation close to EBNF, and a *railroad diagram* draws a
@@ -408,6 +604,38 @@ show graph, "nimaki's modules and what they import, grouped, drawn by nimaki."
 nbFold "The script that asks the Nim compiler":
   nbText "```nim\n" & readFile(here / "imports.nim").strip & "\n```\n"
 
+# The same imports, one level finer: which part of the shared core each import lands in, and what
+# each part imports in turn from outside nimaki (a sankey diagram cannot loop, so imports inside
+# one part, or from one part of the core to another, are left out).
+proc part(module: string): string =
+  case group(module)
+  of "types": "Diagram types"
+  of "regex": "regex"
+  of "unicodedb": "unicodedb"
+  of "std": "Nim's standard library"
+  of "entry": "Entry point"
+  else:
+    let p = module.split('/')
+    if p.len == 2: "Core modules" elif p[1] == "diagrams": "diagrams/common" else: p[1]
+var flows = initCountTable[(string, string)]()
+for e in imports["edges"]:
+  let (a, b) = (part(e[0].getStr), part(e[1].getStr))
+  if a == b or a == "Entry point" or b == "Diagram types": continue
+  if group(e[0].getStr) == "core" and group(e[1].getStr) == "core": continue
+  flows.inc (a, b)
+var flowList = toSeq(flows.pairs)
+flowList.sort(proc (x, y: ((string, string), int)): int = cmp(y[1], x[1]))
+var sankey = "sankey\n"
+for (pair, n) in flowList: sankey.add &"{pair[0]},{pair[1]},{n}\n"
+
+nbText: """
+A *sankey diagram* draws amounts as streams whose width is the amount. Here the streams are
+imports: from the diagram types into each part of the shared core, and from there out to the
+libraries nimaki stands on:
+"""
+
+show sankey, "Where nimaki's imports go, part by part, drawn by nimaki."
+
 nbText: &"""
 The entry point imports every diagram type, and each type reads its own text and draws its own
 picture, with the shared core (the labels, the layouts, the SVG writer, the scanners in
@@ -431,6 +659,46 @@ The biggest types are {typeLines[0][0]}, {typeLines[1][0]} and {typeLines[2][0]}
 the {typeLines.len} types are about {(typeLines.mapIt(it[1]).foldl(a + b) * 100) div allLines}%
 of the code, and the shared core the rest.
 
+## nimaki's builds
+
+Because Nim has more than one backend, one source gives nimaki several builds: a C library (which
+the Python package wraps), `nimaki.js` from the JavaScript backend, and a WebAssembly module
+built from the C. [The benchmark](../../benchmark/) times each of them, and Pele, drawing the whole
+corpus. A *quadrant chart* places things on two axes and splits the plane in four; here the left
+to right position is speed (the fastest build at the right), and up or down is only where the
+build runs:
+"""
+
+let bench = parseFile(docsDir / "data" / "bench.json")
+proc corpusMs(engine: string): float =
+  for _, t in bench["engines"][engine]["types"]:
+    var r = t["rounds"].elems.mapIt(it.getFloat)
+    r.sort()
+    result += (r[(r.len - 1) div 2] + r[r.len div 2]) / 2
+let fastest = min(["c", "js", "wasm", "pele"].mapIt(corpusMs(it)))
+proc speed(engine: string): string = formatFloat(0.05 + 0.9 * fastest / corpusMs(engine), ffDecimal, 2)
+show &"""quadrantChart
+    title Where each build runs, and how fast
+    x-axis Slower --> Faster
+    y-axis On a computer --> In a browser
+    quadrant-1 Fast in a browser
+    quadrant-2 Slower in a browser
+    quadrant-3 Slower on a computer
+    quadrant-4 Fast on a computer
+    C library: [{speed("c")}, 0.3]
+    Python wheel: [{speed("c")}, 0.15]
+    WebAssembly: [{speed("wasm")}, 0.7]
+    nimaki.js: [{speed("js")}, 0.85]
+    Pele: [{speed("pele")}, 0.6]
+""", &"""nimaki's builds and Pele, by the time each takes to draw the corpus ({bench["date"].getStr}), drawn by nimaki."""
+
+nbText: &"""
+The C build draws the {bench["cases"].getInt.thousands} diagrams of the corpus in
+{corpusMs("c").round.int} ms, WebAssembly in {corpusMs("wasm").round.int} ms, Pele in
+{corpusMs("pele").round.int} ms and `nimaki.js` in {corpusMs("js").round.int} ms (medians of
+{bench["rounds"].getInt} rounds, on {bench["date"].getStr}). The Python wheel is the C library, so it
+draws as fast. WebAssembly and `nimaki.js` run in a browser, and in Node, as Pele does.
+
 ## Ideas this page did not draw
 
 Pietro reads these articles in review mode and keeps what works, so here are more diagrams the
@@ -443,7 +711,15 @@ same story could use:
 - a *quadrant chart* of the backends (how fast the result runs, where it runs).
 """
 
-nbNote "Which of these diagrams should stay, and which of the ideas above should be drawn?",
+nbNote &"""Which of these diagrams should stay, and which of the ideas above should be drawn?
+
+**Pietro's answer** (22 December 2026): all the diagrams stay, and all four ideas are drawn. They
+are on the page since [PR 129](https://github.com/pietroppeter/nimaki/pull/129):
+[objects and sum types](#objects-and-the-new-sum-types) (sum types are in Nim 2.4 too, not only
+in Nimony), the gantt chart under [Where releases come from](#where-releases-come-from), the sankey
+under [nimaki among the modules](#nimaki-among-the-modules), drawn part by part (module by module,
+{moduleCount} modules, does not fit a phone), and [nimaki's builds](#nimaki-s-builds). His review also
+asked for more on the timeline: the first commits, the first announcement, every NimConf and Nim at FOSDEM.""",
   nkQuestion, "For Pietro"
 
 nbText: &"""
@@ -478,6 +754,16 @@ nbText: &"""
   (29 November 2026) are read from its git history.
 - The packages: [nim-lang/packages](https://github.com/nim-lang/packages), counted by
   `packages.nim` on {packages["date"].getStr}.
+- Nim's first commits: [405b860](https://github.com/nim-lang/Nim/commit/405b86068e6a3d39970b9129ceec0a9108464b28),
+  [916c25f](https://github.com/nim-lang/Nim/commit/916c25f9a70b68eb7a5e2c45d7cc2e10c6e3a525) and
+  [c6b4d0e](https://github.com/nim-lang/Nim/commit/c6b4d0e5ccd45ed3ac2414161b567e0135b277f4), read
+  from Nim's git history. The python-list announcement's date comes from a web search: the
+  archive could not be opened from the machine this page was written on.
+- Nim at FOSDEM: `fosdem.csv`, copied from tabelline's story
+  [FOSDEM, twenty-six times](https://pietroppeter.github.io/tabelline/stories/fosdem/)
+  (`docs/stories/data/fosdem/story/nim.csv` at tabelline's commit 47ba07b), which reads FOSDEM's
+  schedules on archive.fosdem.org.
+- The speed of nimaki's builds: `docs/data/bench.json`, the last run of [the benchmark](../../benchmark/).
 - nimaki's imports: `nim genDepend`, run by `imports.nim`; its lines are counted from `src/` when
   the page is built.
 """
