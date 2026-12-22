@@ -5,6 +5,7 @@
 ## changed in place (the parser fills a composite's document after adding it; the translator
 ## renames `[*]`). `type` is `kind` (the porting guide's names table).
 import std/options
+import ../../deep
 
 type
   StmtKind* = enum
@@ -21,7 +22,8 @@ type
     position*: string
     text*: string
 
-  Stmt* = ref object
+  Stmt* = ref StmtObj
+  StmtObj = object
     stmt*: StmtKind
     text*: string                ## skText
     id*: string                  ## skState, skClassDef, skStyle, skApplyClass, skRoot
@@ -62,6 +64,14 @@ type
   StateLink* = object
     url*: string
     tooltip*: string
+
+when defined(gcDestructors):
+  proc `=destroy`*(x: var StmtObj) {.raises: [].} =
+    destroyDeep(x, node, todo):
+      giveAll(todo, node.doc)
+      give(todo, node.state1)
+      give(todo, node.state2)
+      give(todo, node.clickId)
 
 func textStmt*(s: string): Stmt = Stmt(stmt: skText, text: s)
 

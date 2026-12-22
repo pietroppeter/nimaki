@@ -1,11 +1,10 @@
 ## port-of: src/core.ts
 ## port-status: conformant
 ##
-## `mount` and `enableZoom` belong to the browser and are not ported. A diagram type Pele draws
-## that nimaki has not ported yet raises a PeleError with code `unsupported`, which difftest
-## counts as not ported.
+## `mount` and `enableZoom` belong to the browser: `nimaki/mount` and `nimaki/zoom`. Each public
+## call runs `inTurn` (`nimaki/turns`), so that any thread may make it, and an async handler.
 import std/[tables, options]
-import detect, errors, preprocess, types, js
+import detect, errors, preprocess, standalone, turns, types, js
 import text/[entities, icons]
 import text/math as pmath
 import svg/palette
@@ -17,7 +16,8 @@ proc register*(list: varargs[Diagram]) =
   ## Makes diagram types available to render() and parse().
   for diagram in list: diagrams[diagram.diagramType] = diagram
 
-proc registered*(kind: string): bool = kind in diagrams
+proc registered*(kind: string): bool =
+  inTurn: result = kind in diagrams
 
 const DEFAULT_LIMIT = 50000
   ## Mermaid's default maxTextSize.
@@ -103,12 +103,12 @@ proc parseSource(text: string, limit: int, maxEdges: int, extra: Config): Parsed
 
 proc detectType*(text: string): string =
   ## The diagram type, or "" for none.
-  detect(preprocess(wellFormed(text)).text)
+  inTurn: result = detect(preprocess(wellFormed(text)).text)
 
 proc supports*(text: string): bool =
   try:
     let kind = detectType(text)
-    kind != "" and kind in diagrams
+    kind != "" and registered(kind)
   except CatchableError:
     false
 
@@ -125,11 +125,12 @@ proc parse*(text: string, options = RenderOptions()): ParsedModel =
   ## Reads Mermaid `text` into its diagram's model, without drawing it, or raises PeleError.
   ## Of the options, only those read while parsing count, as in Pele's `ParseOptions`:
   ## `limit`, `maxEdges` and `config`.
-  guarded(proc (): ParsedModel =
-    let parsed = parseSource(wellFormed(text), options.limit.get(DEFAULT_LIMIT),
-                             options.maxEdges.get(DEFAULT_MAX_EDGES), options.config)
-    ParsedModel(diagramType: parsed.found.diagramType, mermaidType: parsed.found.mermaidType,
-                model: parsed.model, parsed: parsed))
+  inTurn:
+    result = guarded(proc (): ParsedModel =
+      let parsed = parseSource(wellFormed(text), options.limit.get(DEFAULT_LIMIT),
+                               options.maxEdges.get(DEFAULT_MAX_EDGES), options.config)
+      ParsedModel(diagramType: parsed.found.diagramType, mermaidType: parsed.found.mermaidType,
+                  model: parsed.model, parsed: parsed))
 
 proc renderParsed(parsed: Parsed, options: RenderOptions): RenderResult =
   handOver(result, guarded(proc (): RenderResult =
@@ -139,7 +140,7 @@ proc renderParsed(parsed: Parsed, options: RenderOptions): RenderResult =
     let useMaxWidth = section["useMaxWidth"]
     let fixed = isRecord(section) and useMaxWidth != nil and useMaxWidth.kind == yBool and not useMaxWidth.b
     var opts = options
-    if opts.responsive.isNone: opts.responsive = some(not fixed)
+    if opts.responsive.isNone: opts.responsive = some(not fixed and not options.standalone.get(false))
     # The host's icon resolver and the ids in `links` see names as the author meant them, with
     # entity codes turned into their characters, as `data-icon` and `data-id` in the SVG do.
     let resolve = options.icons
@@ -154,6 +155,7 @@ proc renderParsed(parsed: Parsed, options: RenderOptions): RenderResult =
         handOver(result, withMath(if diagram.math: options.math else: nil, proc (): Rendered =
           handOver(result, withIcons(opts.icons, proc (): Rendered =
             handOver(result, diagram.render(model, config, opts)))))))))
+    if options.standalone.get(false): handOver(rendered.svg, standalone(rendered.svg))
     let outputLimit = options.outputLimit.get(DEFAULT_OUTPUT_LIMIT)
     if utf16LongerThan(rendered.svg, outputLimit):
       raise newPeleError("Diagram output is longer than the limit of " & $outputLimit & " characters.",
@@ -168,12 +170,13 @@ proc renderParsed(parsed: Parsed, options: RenderOptions): RenderResult =
 
 proc render*(source: string, options = RenderOptions()): RenderResult =
   ## Draws Mermaid `source` as SVG, or raises PeleError.
-  handOver(result, guarded(proc (): RenderResult =
-    handOver(result, renderParsed(parseSource(wellFormed(source), options.limit.get(DEFAULT_LIMIT),
-                                              options.maxEdges.get(DEFAULT_MAX_EDGES), options.config), options))))
+  inTurn:
+    handOver(result, guarded(proc (): RenderResult =
+      handOver(result, renderParsed(parseSource(wellFormed(source), options.limit.get(DEFAULT_LIMIT),
+                                                options.maxEdges.get(DEFAULT_MAX_EDGES), options.config), options))))
 
 proc render*(model: ParsedModel, options = RenderOptions()): RenderResult =
   ## Draws a model that `parse` returned. The options read while parsing (`limit`, `maxEdges`,
   ## `config`) were used then, and are not read again, as in Pele.
   if model == nil: raise newException(ValueError, "render() takes diagram text or a model that parse() returned.")
-  handOver(result, renderParsed(model.parsed, options))
+  inTurn: handOver(result, renderParsed(model.parsed, options))

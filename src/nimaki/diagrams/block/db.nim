@@ -10,11 +10,12 @@
 ## `children`.
 import std/[tables, sets, strutils, options]
 from std/math import isNaN
-import ../../errors
+import ../../[deep, errors]
 import ../../js
 
 type
-  Block* = ref object
+  Block* = ref BlockObj
+  BlockObj = object
     id*: string
     typ*, label*: string
     statements*: seq[Statement]
@@ -47,6 +48,12 @@ type
     edgeCount: Table[string, int]
     ids, colors: int
     spaces: float
+
+when defined(gcDestructors):
+  proc `=destroy`*(x: var BlockObj) {.raises: [].} =
+    destroyDeep(x, node, todo):
+      giveAll(todo, node.children)
+      for statement in node.statements.mitems: giveAll(todo, statement.blocks)
 
 const MAX_SPACES = 100000.0
 

@@ -28,3 +28,16 @@ the `@`, Pele leaves half of it in the link's name and nimaki leaves none. The d
 In JavaScript a capture inside a repeated group, such as `(?:(a)|b)+`, is reset at each turn of
 the repeat; in nitely's `regex` it keeps the last value it had. No pattern of Pele at the pin has
 such a capture, and the wrapper's tests would show one that appears.
+
+### Gantt dates are in UTC
+
+Pele reads and writes the dates of a gantt chart in the time zone of the computer it runs on.
+nimaki uses UTC everywhere ([decision 0012](#0012-javascript-s-date-is-a-time-value-in-nim-local-time-is-utc-and-its-parser-is-v8-s)), so a chart does not depend on where it
+is drawn. Difftest runs Pele with `TZ=UTC`. With another time zone Pele itself draws one or two of
+the 25 gantt charts of its corpus differently (tried with Rome, New York and Kolkata, 22 December
+2026).
+
+### Options that Pele does not have
+
+`standalone` writes the colours in the drawing, for programs that are not browsers
+([decision 0025](#0025-options-that-pele-does-not-have-off-unless-asked-for)). Without it nothing changes.

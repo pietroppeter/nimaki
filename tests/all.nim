@@ -10,3 +10,5 @@ import test_parse
 import test_idna
 import test_version
 import test_readme
+import test_standalone
+import test_threads

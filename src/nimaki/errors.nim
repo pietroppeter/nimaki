@@ -34,18 +34,32 @@ proc newPeleError*(message, code, diagramType: string): ref PeleError =
   newPeleError(message, code, ErrorInfo(diagramType: diagramType))
 
 type
-  Edit* = tuple[first, last, length: int]
-    ## Input range [first, last) replaced by `length` output bytes (`[from, to, length]`).
+  Edit* = tuple[first, last, length, marks: int]
+    ## Input range [first, last) replaced by `length` output bytes (`[from, to, length]`). `marks`
+    ## is 0, or the characters written before the name of an entity code (see `codeUnits`).
 
 func replacements*(text: string, re: JsRegExp, length: int): seq[Edit] =
-  for m in re.matches(text): result.add (m.index, m.stop, length)
+  for m in re.matches(text): result.add (m.index, m.stop, length, 0)
+
+func codeUnits(edit: Edit, at: int): int =
+  ## The UTF-16 units before byte `at` of an edit's output. Pele counts these in a placeholder, and
+  ## its characters (`ﬂ°`, or `ﬂ°°`, before the name and `¶ß` after it) take more bytes than
+  ## units; what the other edits write is ASCII.
+  if edit.marks == 0: return at
+  let head = 1 + 2 * edit.marks    # `ﬂ` is three bytes, each `°` two
+  let tail = edit.length - 4       # `¶` and `ß` are two each
+  if at == 0: 0
+  elif at < head: (at - 1) div 2
+  elif at < tail: at - head + edit.marks
+  else: tail - head + edit.marks + (at - tail) div 2
 
 func stepInput(edits: seq[Edit], at: int): int =
   var shift = 0
-  for (first, last, length) in edits:
+  for edit in edits:
+    let (first, last, length, _) = edit
     let start = first - shift
     if at < start: break
-    if at < start + length: return first + min(at - start, last - first - 1)
+    if at < start + length: return first + min(codeUnits(edit, at - start), last - first - 1)
     shift += last - first - length
   at + shift
 

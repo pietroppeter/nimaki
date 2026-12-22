@@ -19,6 +19,7 @@ import util/yaml
 import js
 import model
 import selection
+import turns
 from diagrams/agentflow/db import AgentflowDb
 from diagrams/agentflow/types import MappingSet
 from diagrams/architecture/db import ArchitectureDb, ArchNode
@@ -83,6 +84,10 @@ type Walk* = object
   share*: bool
   budget*: int      ## how much may be written (a node, or a character of a string,
                     ## is one), past which ModelTooLarge is raised; 0 for no limit
+  depth: int        ## how deep a model may be nested, past which ModelTooLarge is raised too; 0 for
+                    ## no limit. The walk calls itself at each level, and so does whatever
+                    ## reads its JSON.
+  level: int
   path: seq[Mark]   ## the refs above the one being written
   ids: Ids
   next: int
@@ -98,6 +103,14 @@ proc spend(w: var Walk, n: int) =
   if w.budget > 0:
     w.budget -= n
     if w.budget <= 0: raise newException(ModelTooLarge, "the model is too large to write")
+
+template nested(w: var Walk, body: untyped) =
+  ## `body`, one level deeper.
+  inc w.level
+  if w.depth > 0 and w.level > w.depth:
+    raise newException(ModelTooLarge, "the model is nested too deeply to write")
+  body
+  dec w.level
 
 proc onPath(w: Walk, p: Mark): bool =
   for q in w.path:
@@ -121,7 +134,7 @@ template writeRef(x, path, written: untyped) =
     return
   if path.onPath(p): return %"$cycle"
   path.path.add p
-  result = written
+  path.nested: result = written
   discard path.path.pop()
 
 proc dump[T](x: T, path: var Walk): JsonNode
@@ -184,7 +197,8 @@ proc dump(x: RailroadNode, path: var Walk): JsonNode =
   ## Pele's union of seven shapes, which the port holds as one object with a kind.
   if x == nil: return newJNull()
   var kids = newJArray()
-  for k in x.kids: kids.add dump(k, path)
+  path.nested:
+    for k in x.kids: kids.add dump(k, path)
   case x.kind
   of nkTerminal: %*{"type": "terminal", "value": x.text}
   of nkNonterminal: %*{"type": "nonterminal", "name": x.text}
@@ -242,7 +256,7 @@ proc dump(x: Stmt, path: var Walk): JsonNode =
   ## tag, shared and changed in place; flags beside it say which optional fields Pele's has.
   if x == nil: return newJNull()
   template list(xs: seq[Stmt]): JsonNode =
-    (var a = newJArray(); (for s in xs: a.add dump(s, path)); a)
+    (var a = newJArray(); path.nested((for s in xs: a.add dump(s, path))); a)
   case x.stmt
   of skText: result = %x.text
   of skState:
@@ -438,9 +452,10 @@ proc dumpValue*[T](x: T): JsonNode =
   var path = Walk()
   dump(x, path)
 
-proc dumpModel*(m: ParsedModel, share = false, budget = 0): JsonNode =
-  ## nimaki's model as JSON, for the diagram types nimaki draws (`share`, `budget`: see `Walk`).
-  var path = Walk(share: share, budget: budget)
+proc dumpModel*(m: ParsedModel, share = false, budget = 0, depth = 0): JsonNode =
+  ## nimaki's model as JSON, for the diagram types nimaki draws (`share`, `budget`, `depth`: see
+  ## `Walk`).
+  var path = Walk(share: share, budget: budget, depth: depth)
   when defined(js):
     if share: path.ids = newIds()
   template asT(T: typedesc): JsonNode = dump(T(m.model), path)
@@ -556,11 +571,15 @@ proc plain(j: JsonNode): JsonNode =
     for v in j.elems.mitems: result.add plain(v)
   else: result = j
 
+const MODEL_DEPTH = 1000
+  ## The levels of nesting `modelJson` writes; 1,000 is also where Python's `json` gives up.
+
 proc modelJson*(m: ParsedModel, budget = 0): JsonNode =
   ## The model `parse` returned, as JSON in the shape of Pele's model: a Map is an object, a Set
   ## an array, a part met again inside itself `"$cycle"`, an undefined number null. With
   ## `type` and `mermaidType`, as Pele's `parse` adds them. `budget`: see `Walk`.
-  result = plain(dumpModel(m, budget = budget))
+  ## Raises ModelTooLarge for a model past the budget, or nested more than 1,000 deep.
+  inTurn: result = plain(dumpModel(m, budget = budget, depth = MODEL_DEPTH))
   if result.kind != JObject: result = newJObject()
   result["type"] = %m.diagramType
   result["mermaidType"] = %m.mermaidType

@@ -1,0 +1,10 @@
+{
+ "about": "What the review of nimaki 0.3.0 (commit f97c8c2) and its fixes ran, on 22 December 2026: Linux x86-64, Nim 2.2.4, Node 22.",
+ "random_options": {"cases": 17000, "different": 0},
+ "changed_texts": {"cases": 113000, "drawings_different": 0, "positions_different": 442},
+ "after": {"changed_texts": 24000, "case_and_backslash": 27000, "different": 0, "found": 1},
+ "odd_characters": 25416,
+ "standalone": {"drawings": 1718, "same_pixels": 1718},
+ "without_javascript": {"share_of_code": 11, "cases": 2234, "identical": 2233},
+ "nesting": {"inputs": 49, "crashed_at_512_kb": 8, "smallest_stack_kb_after": 64}
+}

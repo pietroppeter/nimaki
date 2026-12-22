@@ -477,7 +477,7 @@ proc splitBreaks(s: string): seq[string] =
       part = ""
       inc i
       continue
-    if s[i] == '\\' and i + 1 < s.len and s[i + 1] == 'n':
+    if s[i] == '\\' and i + 1 < s.len and s[i + 1] in {'n', 'N'}:   # the `i` flag: C:\New breaks too
       result.add part
       part = ""
       i += 2

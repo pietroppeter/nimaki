@@ -3,7 +3,7 @@
 ## initialised, in import order. A new page or post adds its name here (posts: one per line,
 ## sorted, so two branches adding a post rarely conflict).
 {.warning[UnusedImport]: off.}
-import index, port, roadmap, coverage, agents, decisions, porting, playground, modules, benchmark, theming
+import index, port, roadmap, coverage, agents, decisions, porting, playground, modules, benchmark, theming, using_nimaki
 import devlog/index as devlogIndex
 import devlog/a_stage_for_a_port
 import devlog/actors_and_use_cases
@@ -82,3 +82,4 @@ import devlog/faster_three_ways
 import devlog/looking_back
 import devlog/a_wheel_for_python
 import devlog/nim_in_diagrams
+import devlog/an_adversarial_review

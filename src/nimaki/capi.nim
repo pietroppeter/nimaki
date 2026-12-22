@@ -15,7 +15,8 @@
 ## request: {"source": "<Mermaid text>", "options": {...}}, with Pele's render options by their
 ##          names: fontSize, fontFamily, fontFamilyMono, monospace, padding, maxWidth, idPrefix,
 ##          responsive, autoDirection, directionBreakpoint, limit, outputLimit, maxEdges, links,
-##          images, linkRel, linkSchemes, imageSchemes, now, config.
+##          images, linkRel, linkSchemes, imageSchemes, now, config; and one of nimaki's own,
+##          standalone (decision 0025).
 ## answer:  {"ok": true, "type", "mermaidType", "svg", "width", "height", "links": [...]}
 ##          or {"ok": false, "type", "code", "message", "line", "column", "snippet"}
 ## parse:   the same request (only limit, maxEdges and config of the options are read, as in
@@ -49,6 +50,7 @@ proc toOptions*(j: JsonNode): RenderOptions =
   if j.hasKey("fontSize"): result.fontSize = some(j["fontSize"].getFloat)
   if j.hasKey("idPrefix"): result.idPrefix = some(j["idPrefix"].getStr)
   if j.hasKey("responsive"): result.responsive = some(j["responsive"].getBool)
+  if j.hasKey("standalone"): result.standalone = some(j["standalone"].getBool)
   if j.hasKey("maxWidth"): result.maxWidth = some(j["maxWidth"].getFloat)
   if j.hasKey("autoDirection"): result.autoDirection = some(j["autoDirection"].getBool)
   if j.hasKey("directionBreakpoint"): result.directionBreakpoint = some(j["directionBreakpoint"].getFloat)

@@ -100,6 +100,8 @@ sister. [The port](port/) tells how it was made, and why.
 """
 
 nbCards "the pages of the site":
+  nbCard("Using nimaki", "using/", "kept up to date", nkInfo):
+    nbText "Every option of `render`, errors, the diagram as data, a PNG, threads and async, from Nim and from Python."
   nbCard("Playground", "playground/", "kept up to date", nkInfo):
     nbText "Diagrams drawn by nimaki in your browser, and a box to try your own Mermaid text."
   nbCard("Theming", "theming/", "kept up to date", nkInfo):

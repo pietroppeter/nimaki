@@ -4,6 +4,31 @@ Every release of nimaki, newest first. A version is `MAJOR.MINOR.PATCH` and its 
 `vMAJOR.MINOR.PATCH`; how the numbers move, and what each release promises, is decision 0020
 (*Versions and releases*, on the site's Decisions page). Each release says which Pele it draws as.
 
+## Unreleased
+
+The fixes of an adversarial review of 0.3.0 (the post *An adversarial review*, on the site's
+devlog). The default drawings change in one case, where they now match Pele.
+
+### New
+
+- **`standalone`**, an option of `render` in Nim, Python, JavaScript and C: the colours are written
+  in the drawing, so that programs that are not browsers can show it or turn it into a PNG
+  (rsvg-convert, Inkscape, CairoSVG). Off unless asked for (decision 0025).
+- **`render`, `parse`, `detectType`, `supports` and `modelJson` may be called from any thread** and
+  from async handlers (decision 0026). They take turns. Before, such a program did not compile, or
+  crashed.
+- **A page, *Using nimaki***: every option, errors, the diagram as data, a PNG, threads.
+
+### Fixed
+
+- A diagram nested thousands of levels deep could crash the program in a thread, whose stack is
+  small (railroad, sequence, state, class, block, and an `init` directive). Now it draws, or gives
+  a `limit` error.
+- `modelJson` gives an error (`ModelTooLarge`) for a model nested more than 1,000 levels deep.
+- `\N` in a label breaks the line, as `\n` does and as in Pele: a label such as `C:\New` was
+  drawn on one line.
+- The line and column of an error after an entity code such as `#quot;` are Pele's.
+
 ## 0.3.0 (22 December 2026)
 
 nimaki for Python: a package on PyPI with a wheel for each platform, and the fixes that building
