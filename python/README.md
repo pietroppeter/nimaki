@@ -5,6 +5,10 @@
 [Pele](https://github.com/obsidianmd/pele), as a compiled library in a Python package with no
 dependencies.
 
+```sh
+uv add nimaki   # or: pip install nimaki
+```
+
 ```python
 import nimaki
 
@@ -28,7 +32,7 @@ A process must not fork while one of its threads draws.
 
 Wheels for Linux (glibc and musl) and macOS, on x86-64 and arm64, and for Windows on x86-64 are
 built by [a workflow](https://github.com/pietroppeter/nimaki/actions/workflows/wheels.yml), which
-attaches them to each release after 0.2.0 and publishes them on PyPI. From a checkout of the repository, with
+attaches them to each release and publishes them on PyPI. From a checkout of the repository, with
 [uv](https://docs.astral.sh/uv/):
 
 ```sh

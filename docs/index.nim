@@ -37,15 +37,15 @@ nbText: &"""
 - **Native and JavaScript from the same code.** `nim c` gives a native program, `nim js` a
   script for web pages and Node, with Pele's browser functions (`nimaki.mount` fits a drawing to
   its box, with zoom).
-- **More than a picture.** `parse(text)` gives the diagram as data (its nodes, edges, labels) in
-  Pele's model, as JSON; `detectType` and `supports` say what a text is. `maxWidth` fits a
+- **More than a picture.** `parse(text)` reads the diagram as data (its nodes, edges, labels), and
+  `modelJson`, from `nimaki/modeljson`, gives it as JSON in Pele's shape; `detectType` and `supports` say what a text is. `maxWidth` fits a
   drawing to a phone.
-- **Themed by the page.** Every colour in a drawing is a CSS variable with Pele's default as
+- **Themed by the page.** Every colour nimaki chooses is a CSS variable with Pele's default as
   fallback, so a page restyles it, light or dark, without drawing it again; Mermaid's own themes
   are ignored, as in Pele. [Theming](theming/) lists the variables and how to set them.
-- **Small to depend on**: `requires "nimaki == 0.3.0"`, and its only dependency is nitely's pure
-  Nim `regex` (with its Unicode tables). From Python, the package in
-  [`python/`](https://github.com/pietroppeter/nimaki/tree/main/python) (`nimaki.render`); from
+- **Small to depend on**: `nimble install nimaki`, and its only dependency is nitely's pure
+  Nim `regex` (with its Unicode tables). From Python, `uv add nimaki` or `pip install nimaki`
+  ([how to use it](https://github.com/pietroppeter/nimaki/tree/main/python)); from
   other languages, a C interface (`nimaki_render`) does the same through a shared library.
 - **Exact.** Each build draws the same bytes as [Pele](https://github.com/obsidianmd/pele) on all
   {corpusCount.thousands} test diagrams of the corpus, and every diagram on this site is checked

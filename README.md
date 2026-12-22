@@ -1,68 +1,67 @@
 # nimaki
 
-nimaki is an engine that turns [Mermaid](https://mermaid.js.org) text (a few lines that
-describe a flowchart, a pie chart, a sequence of messages...) into an SVG drawing, written in
-[Nim](https://nim-lang.org).
+nimaki turns [Mermaid](https://mermaid.js.org) text into SVG diagrams, in
+[Nim](https://nim-lang.org), Python and JavaScript, with no browser. It is a port of
+[Pele](https://github.com/obsidianmd/pele), the Mermaid renderer by Steph Ango and Obsidian, and
+draws the same SVG, byte for byte, on all 2118 test diagrams taken from Pele.
 
-```nim
-requires "nimaki == 0.3.0"   # in your .nimble file
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/diagram-dark.svg">
+  <img alt="A flowchart: Mermaid text goes into nimaki, which gives an SVG drawing and the diagram as data" src="docs/assets/readme/diagram.svg">
+</picture>
+
+## Nim
+
+```sh
+nimble install nimaki
 ```
 
 ```nim
 import nimaki
-writeFile "pets.svg", render("pie title Pets\n  \"Dogs\" : 386\n  \"Cats\" : 85").svg
+
+let text = """
+flowchart LR
+  A[Mermaid text] --> B{nimaki}
+  B --> C[SVG drawing]
+  B --> D[diagram as data]
+"""
+writeFile "diagram.svg", render(text).svg
 ```
 
-## What it gives a Nim developer
+This writes the drawing above. `render` works the same in programs built with `nim js`.
 
-- **A plain Nim function.** `render(text)` returns the SVG text and its size, at once: no
-  browser, no Node, no other program to start. It fits a command line tool, a static site
-  generator, a nimib page, a web server.
-- **Every Mermaid diagram type**: all 33 of Mermaid 12.1.0, from flowcharts and sequence
-  diagrams to gantt charts, class diagrams and mind maps.
-- **Native and JavaScript from the same code.** `nim c` gives a native program; `nim js` gives
-  a script for web pages and Node. `src/nimaki/web.nim` exposes `nimaki.render`, `nimaki.mount`
-  (fits a drawing to its box, with zoom) and the rest of Pele's browser functions;
-  `nim r tools/webbuild.nim` writes the minified files (`nimaki.js`, `nimaki-core.js` and one per
-  type; `-d:nimakiTypes` picks a build's types).
-- **More than a picture.** `parse(text)` gives the diagram as data (nodes, edges, labels) in
-  Pele's model, as JSON; `detectType` and `supports` say what a text is. `maxWidth` fits a
-  drawing to a phone.
-- **Themed by the page.** Every colour in a drawing is a CSS variable with Pele's default as
-  fallback (`var(--pele-line, #1f1f1f)`), so a page restyles it, light or dark, without drawing it
-  again; Mermaid's own themes are ignored, as in Pele. The page
-  [Theming](https://pietroppeter.github.io/nimaki/theming/) lists the variables and how to set them.
-- **Small to depend on.** Its only dependency is nitely's pure Nim `regex` (with its Unicode
-  tables). From other languages, the C interface (`src/nimaki/capi.h`: `nimaki_render`,
-  `nimaki_parse`) does the same through a shared library; [`python/`](python/README.md) is a
-  Python package over it, with wheels for Linux, macOS and Windows.
-- **Exact.** Each build draws the same bytes as [Pele](https://github.com/obsidianmd/pele) on
-  all 2118 test diagrams of the corpus.
+## Python
 
-## How it is made
+```sh
+uv add nimaki   # or: pip install nimaki
+```
 
-nimaki is a port of Pele, the Mermaid renderer by Steph Ango and Obsidian, from TypeScript to
-Nim, made one explained step at a time and checked byte for byte against Pele run in Node. Pele
-is the original and nimaki follows it. The native build is what Nim adds.
+```python
+import nimaki
 
-**Site:** https://pietroppeter.github.io/nimaki/ (devlog, roadmap, coverage map, decisions,
-playground).
+drawing = nimaki.render("pie\n  \"Dogs\" : 386\n  \"Cats\" : 85")
+print(drawing.svg)   # in a notebook, `drawing` shows as a picture
+```
 
-- The snapshot being ported is pinned in [`reference/PIN`](reference/PIN): Pele 1.13.0
-  (commit `3a2f075`). Releases are in [`CHANGELOG.md`](CHANGELOG.md); the latest is 0.3.0.
-- The working rules, for people and coding agents: [`AGENTS.md`](AGENTS.md).
-- To work on it: `sh tools/setup.sh`, then `nim r tests/all.nim` (tests) and
-  `nim r docs/all.nim` (the pages).
+The wheels need no Nim and no Node. More in [`python/README.md`](python/README.md).
 
-## The name
+## What it does
 
-In Hawaiian stories Nāmaka is a goddess of the sea and Pele's older sister. When Pele dug her
-fire pits down the island chain, Nāmaka's sea followed. nimaki is Nim plus Nāmaka: the sea once
-more, after Mermaid, Pele and [mari](https://github.com/pietroppeter/diagrammari). It is an
-independent port, made to learn, with every respect for Pele and its author: nimaki exists
-because Pele was written first, and written well.
+- Draws all 33 diagram types of Mermaid 12.1.0: flowcharts, sequence and class diagrams, gantt
+  charts, mind maps and the rest. [Try them in the playground](https://pietroppeter.github.io/nimaki/playground/).
+- Takes its colours from the page through CSS variables, so one SVG works in light and dark:
+  [Theming](https://pietroppeter.github.io/nimaki/theming/).
+- Gives the diagram as data too (nodes, edges, labels), with `parse`.
+- Runs in web pages: each [release](https://github.com/pietroppeter/nimaki/releases) has a
+  `nimaki.js` to load. Other languages can use the [C interface](src/nimaki/capi.h).
 
-## Licence
+## More
 
-MIT, like Pele. See [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE), which keeps Pele's copyright.
-This project is not affiliated with Obsidian, Pele or Mermaid.
+The [site](https://pietroppeter.github.io/nimaki/) explains how nimaki was made and how it is
+checked against Pele. Releases are in [`CHANGELOG.md`](CHANGELOG.md). To work on it, start from
+[`AGENTS.md`](AGENTS.md).
+
+The name is Nim plus Nāmaka, a goddess of the sea in Hawaiian stories and Pele's older sister.
+
+MIT, like Pele: see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE). nimaki is an independent project,
+not affiliated with Obsidian, Pele or Mermaid.
