@@ -1,0 +1,56 @@
+{
+  "source": "https://raw.githubusercontent.com/nim-lang/packages/master/packages.json",
+  "date": "2026-12-22",
+  "packages": 3016,
+  "aliases": 42,
+  "tags": [
+    {
+      "tag": "library",
+      "packages": 658
+    },
+    {
+      "tag": "wrapper",
+      "packages": 261
+    },
+    {
+      "tag": "cli",
+      "packages": 177
+    },
+    {
+      "tag": "web",
+      "packages": 133
+    },
+    {
+      "tag": "parser",
+      "packages": 112
+    },
+    {
+      "tag": "async",
+      "packages": 86
+    },
+    {
+      "tag": "api",
+      "packages": 85
+    },
+    {
+      "tag": "gui",
+      "packages": 84
+    },
+    {
+      "tag": "terminal",
+      "packages": 81
+    },
+    {
+      "tag": "graphics",
+      "packages": 78
+    },
+    {
+      "tag": "game",
+      "packages": 74
+    },
+    {
+      "tag": "http",
+      "packages": 74
+    }
+  ]
+}

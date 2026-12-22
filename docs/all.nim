@@ -81,3 +81,4 @@ import devlog/how_fast_nimaki_draws
 import devlog/faster_three_ways
 import devlog/looking_back
 import devlog/a_wheel_for_python
+import devlog/nim_in_diagrams
