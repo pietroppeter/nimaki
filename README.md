@@ -5,7 +5,7 @@ describe a flowchart, a pie chart, a sequence of messages...) into an SVG drawin
 [Nim](https://nim-lang.org).
 
 ```nim
-requires "nimaki == 0.2.0"   # in your .nimble file
+requires "nimaki == 0.3.0"   # in your .nimble file
 ```
 
 ```nim
@@ -49,7 +49,7 @@ is the original and nimaki follows it. The native build is what Nim adds.
 playground).
 
 - The snapshot being ported is pinned in [`reference/PIN`](reference/PIN): Pele 1.13.0
-  (commit `3a2f075`). Releases are in [`CHANGELOG.md`](CHANGELOG.md); the latest is 0.2.0.
+  (commit `3a2f075`). Releases are in [`CHANGELOG.md`](CHANGELOG.md); the latest is 0.3.0.
 - The working rules, for people and coding agents: [`AGENTS.md`](AGENTS.md).
 - To work on it: `sh tools/setup.sh`, then `nim r tests/all.nim` (tests) and
   `nim r docs/all.nim` (the pages).
