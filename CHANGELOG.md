@@ -4,6 +4,32 @@ Every release of nimaki, newest first. A version is `MAJOR.MINOR.PATCH` and its 
 `vMAJOR.MINOR.PATCH`; how the numbers move, and what each release promises, is decision 0020
 (*Versions and releases*, on the site's Decisions page). Each release says which Pele it draws as.
 
+## Not released yet
+
+### New
+
+- **A Python package**, `nimaki`: `pip install nimaki` draws Mermaid from Python with no Nim and
+  no Node, `render` and `parse` over the C ABI, with wheels for Linux (glibc and musl) and macOS
+  on x86-64 and arm64, and Windows on x86-64, each checked against Pele on its own platform.
+  Releases attach the wheels and publish them on PyPI (decision 0024). The Python API is low
+  level and may change before 1.0. By Antonio ([@tmnd1991](https://github.com/tmnd1991)),
+  pull request [#125](https://github.com/pietroppeter/nimaki/pull/125).
+
+### Fixed
+
+Found by Antonio while building the wheels on every platform (#125):
+
+- On arm64, Apple silicon included, the C compiler fused `a * b + c` into one instruction that
+  rounds once: 3 of 2,256 cases differed from Pele (a gantt one pixel wider). The C build now
+  turns that off (`-ffp-contract=off`).
+- The C library could crash its host when several threads drew, took over Ctrl-C, and let a bug
+  end the host instead of giving an error; `nimaki_parse` could write gigabytes for deeply nested
+  blocks and now gives a `limit` error.
+- Three texts read otherwise than Pele: a railroad title of one quote mark, a C4 boundary inside
+  one of the same id, a sequence diagram's `link` label.
+- `tools/setup.sh` fetched the Intel Nim on Apple silicon; `reference/fetch.sh` did not work with
+  macOS's own bash.
+
 ## 0.2.0 (15 November 2026)
 
 Pele's browser side, Pele's models through every door, and a JavaScript build small enough for a

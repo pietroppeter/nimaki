@@ -1,6 +1,6 @@
 ---
 title: A Python package over the C ABI
-status: proposed
+status: accepted
 date: 2026-12-16
 ---
 
@@ -24,11 +24,18 @@ library, which platforms get a built file (a *wheel*), and where the wheels are 
    draws the whole corpus before it is kept.
 5. **The version is nimaki's**, read from `nimaki.nimble` (decision 0020).
 6. **A release carries the wheels**, attached by the workflow, as decision 0023 does for the
-   JavaScript files. Publishing on PyPI waits for Pietro: the name there would be his.
+   JavaScript files, **and puts them on PyPI** as `nimaki`, under Pietro's account. The workflow
+   publishes with PyPI's *trusted publishing*: PyPI trusts this repository's `wheels.yml`, in the
+   GitHub environment `pypi`, so no password or token is kept anywhere.
+7. **The Python API is low level and may change before 1.0**: `render` and `parse`, as the C
+   ABI gives them. The opinionated Python package is diagrammari's (`import mari`), which can
+   depend on this one.
 
 ## Consequences
 
-- `pip install` works from a file of a release, with no Nim and no compiler.
+- Accepted by Pietro on 22 December 2026, with the pull request merged and PyPI wanted.
+
+- `pip install nimaki` works, with no Nim and no compiler, from the first release after 0.2.0.
 - A change to the port is checked on five machines, not only on Linux x86-64.
 - There is no source package: building from source needs the repository and `tools/setup.sh`.
 - An option added to the C ABI must be added to `render` in Python; a test fails until it is.

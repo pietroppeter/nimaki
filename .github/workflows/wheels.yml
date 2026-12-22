@@ -3,7 +3,7 @@ name: Python wheels
 # Builds the Python package (python/) for every platform with cibuildwheel, and checks each wheel
 # as it would be installed: the package's tests, and every case of the corpus against Pele. The
 # wheels are kept with the run; when Pietro publishes a release, they are attached to it, as the
-# JavaScript files are (decisions 0023 and 0024).
+# JavaScript files are, and published on PyPI (decisions 0023 and 0024).
 on:
   pull_request:
     paths:
@@ -70,6 +70,11 @@ jobs:
 
       - run: sh tools/setup.sh
 
+      # A wheel is the same for every Python 3: a pull request tests it on the oldest only, a
+      # release on the oldest and the newest (pyproject.toml)
+      - if: github.event_name == 'pull_request'
+        run: echo "CIBW_BUILD=cp310-*" >> "$GITHUB_ENV"
+
       # before the build: the Linux wheels are tested in containers, which have no Node
       - name: Pele's answers
         run: python3 python/tests/pele.py || python python/tests/pele.py
@@ -99,3 +104,22 @@ jobs:
         env:
           TAG: ${{ github.event.release.tag_name }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # PyPI's trusted publishing: PyPI trusts this workflow, in the environment pypi, and gives it a
+  # short-lived token; no password is kept (decision 0024). Pietro set the publisher up on pypi.org.
+  pypi:
+    if: github.event_name == 'release'
+    needs: wheels
+    runs-on: ubuntu-24.04
+    environment:
+      name: pypi
+      url: https://pypi.org/project/nimaki/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wheels-*
+          merge-multiple: true
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
