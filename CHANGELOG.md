@@ -4,10 +4,14 @@ Every release of nimaki, newest first. A version is `MAJOR.MINOR.PATCH` and its 
 `vMAJOR.MINOR.PATCH`; how the numbers move, and what each release promises, is decision 0020
 (*Versions and releases*, on the site's Decisions page). Each release says which Pele it draws as.
 
-## Unreleased
+## 0.4.0 (22 December 2026)
 
 The fixes of an adversarial review of 0.3.0 (the post *An adversarial review*, on the site's
-devlog). The default drawings change in one case, where they now match Pele.
+devlog). The default drawings change in one case, where they now match Pele; there is a new
+option, so the minor number moves (decision 0020).
+
+**Draws as:** Pele 1.13.0 (commit `3a2f075`, 30 October 2026), which draws the diagram types of
+Mermaid 12.1.0. Nim 2.2.4 or later; the JavaScript build of large diagrams needs Nim 2.2.14.
 
 ### New
 
