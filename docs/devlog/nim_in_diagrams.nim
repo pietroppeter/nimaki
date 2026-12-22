@@ -3,6 +3,7 @@
 import std/[os, strformat, strutils, json, tables, options, algorithm, sequtils, math]
 import nimib
 import ../blocks, ../site, ../pele
+import nimaki, nimaki/modeljson
 
 nbInit
 nb.usePost()
@@ -687,6 +688,57 @@ The C build draws the {bench["cases"].getInt.thousands} diagrams of the corpus i
 {corpusMs("pele").round.int} ms and `nimaki.js` in {corpusMs("js").round.int} ms (medians of
 {bench["rounds"].getInt} rounds, on {bench["date"].getStr}). The Python wheel is the C library, so it
 draws as fast. WebAssembly and `nimaki.js` run in a browser, and in Node, as Pele does.
+
+## Using nimaki from Nim
+
+Every diagram above went through one call. This is what a Nim program does with nimaki, after
+`requires "nimaki"` in its `.nimble` file; the code runs on the page.
+"""
+
+nbCode:
+  let text = """flowchart LR
+    src[hello.nim] --> nim(nimaki) --> svg[an SVG picture]"""
+  let drawing = render(text)               # the SVG text, and its size
+  echo drawing.diagramType, ", ", drawing.width, " by ", drawing.height, " pixels"
+  echo drawing.svg.len, " characters of SVG"
+
+nbText: """
+`render` returns the picture as text, so it can go in a file, a web page, a nimib notebook or a
+server's answer; no browser and no Node are involved. Options fit the drawing to its place, such
+as the width of a phone or the fonts of the page:
+"""
+
+nbCode:
+  let narrow = render(text, RenderOptions(maxWidth: some 300.0))
+  echo "fit to 300 pixels: ", narrow.width, " by ", narrow.height
+  echo "which type? ", detectType(text), "; can nimaki draw it? ", supports(text)
+
+nbText: """
+A diagram can also be read without being drawn. `parse` gives the model (the nodes, the edges,
+the labels), and `modelJson` writes it in the same JSON Pele gives, for a tool that wants the
+data rather than the picture. Text that is not a valid diagram raises `PeleError`, with a code
+and the place of the mistake:
+"""
+
+nbCode:
+  let model = parse(text).modelJson
+  echo "nodes: ", model["nodes"].len, ", edges: ", model["edges"].len
+  try:
+    discard render("flowchart LR\n  A -->")
+  except PeleError as e:
+    echo e.code, " error, line ", e.line, ", column ", e.column, ":\n", e.msg
+
+nbText: """
+Last, theming. A drawing does not fix its colours: each one is a CSS variable with a fallback,
+`var(--pele-line, #1f1f1f)`, so the page around it decides. The same SVG text, not drawn again,
+here in a light theme and in a dark one ([Theming](../../theming/) lists every variable):
+"""
+
+doAssert drawing.svg == peleSvg(text), "the drawing of the Nim section must be Pele's"
+nbSvg drawing.svg, "The SVG of render(text), in a light theme.", dlExample
+nbSvg drawing.svg, "The same bytes, in a dark theme.", dlExampleDark
+
+nbText: &"""
 
 ## What this changes for the port
 
