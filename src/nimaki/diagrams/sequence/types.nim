@@ -6,7 +6,7 @@
 ## (`SeqItem`: a statement, a string, or a list of items) is a variant `ref object`. JSON values
 ## of the actor menus are `JsonNode` of `std/json`.
 import std/[options, tables, json]
-import ../../model
+import ../../[deep, model]
 
 export options, tables, json
 
@@ -150,11 +150,17 @@ type
     sequenceVisible*: bool
 
   SeqItemKind* = enum siStatement, siString, siList
-  SeqItem* = ref object
+  SeqItem* = ref SeqItemObj
+  SeqItemObj = object
     case kind*: SeqItemKind
     of siStatement: statement*: SeqStatement
     of siString: s*: string
     of siList: items*: seq[SeqItem]
+
+when defined(gcDestructors):
+  proc `=destroy`*(x: var SeqItemObj) {.raises: [].} =
+    destroyDeep(x, node, todo):
+      if node.kind == siList: giveAll(todo, node.items)
 
 func item*(s: SeqStatement): SeqItem = SeqItem(kind: siStatement, statement: s)
 func item*(s: string): SeqItem = SeqItem(kind: siString, s: s)

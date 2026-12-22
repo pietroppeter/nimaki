@@ -1,0 +1,17 @@
+{
+ "about": "tools/bench.nim on the corpus (2,118 cases), 22 December 2026: the sum of each type's fastest round, in ms. c: three runs of 15 rounds each; js and wasm: two runs of 5. `before` is 0.3.0 (7e747e4), on the same machine, the runs alternating.",
+ "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+ "nim": "2.2.4",
+ "before": {
+  "c": 76.1,
+  "js": 905.1,
+  "wasm": 179.5,
+  "pele": 122.0
+ },
+ "after": {
+  "c": 75.9,
+  "js": 895.3,
+  "wasm": 180.2,
+  "pele": 124.0
+ }
+}

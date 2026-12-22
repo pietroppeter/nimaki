@@ -43,7 +43,9 @@ nbText: &"""
   colours, such as `pie1` to `pie8`. Colours written in the diagram (`style`, `classDef`) are
   kept, and stay fixed.
 - nimaki draws the same bytes as Pele, so all of this is Pele's design, documented on
-  [Pele's Theming page]({peleTheming}). nimaki adds nothing and changes nothing.
+  [Pele's Theming page]({peleTheming}). nimaki adds one
+  option, off unless asked for: `standalone` writes the colours in the drawing, for programs
+  that are not browsers ([Using nimaki](../using/#a-png-or-any-program-that-is-not-a-browser)).
 """
 
 nbText: """

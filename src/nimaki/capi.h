@@ -13,7 +13,7 @@ extern "C" {
 #endif
 
 /* Draws one diagram. `request` is {"source": "<Mermaid text>", "options": {...}} with Pele's
- * render options by name. The answer is {"ok": true, "type", "mermaidType", "svg", "width",
+ * render options by name, and "standalone" (colours written in the SVG). The answer is {"ok": true, "type", "mermaidType", "svg", "width",
  * "height", "links"} or {"ok": false, "type", "code", "message", "line", "column", "snippet"}.
  * Never NULL; the caller frees it with nimaki_free. */
 char *nimaki_render(const char *request);

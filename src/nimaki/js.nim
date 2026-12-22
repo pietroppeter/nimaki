@@ -4,7 +4,8 @@
 ##
 ## Strings stay UTF-8 (decision 0011). Where Pele counts or reads UTF-16 code units
 ## (`length`, `charCodeAt`), these helpers count and read them from the UTF-8 bytes.
-import std/[math, strutils, unicode, json, hashes, macros]
+import std/[math, strutils, unicode, json, hashes, macros, tables]
+import deep
 
 # ---------------------------------------------------------------------------------------------
 # Numbers
@@ -578,10 +579,17 @@ proc jsonParse*(text: string): JsonNode =
 
   var stack: seq[JsonNode]
   var keys: seq[string]
+  var value: JsonNode
+  # What was read before an error can be nested deep: it is let go without recursion (`deep`).
+  var whole = false
+  defer:
+    if not whole:
+      release(value)
+      for open in stack: release(open)
   while true:
     ws()
     if i >= n: fail()
-    var value: JsonNode
+    value = nil
     case text[i]
     of '{':
       inc i
@@ -617,9 +625,12 @@ proc jsonParse*(text: string): JsonNode =
       if stack.len == 0:
         ws()
         if i != n: fail()
+        whole = true
         return value
       let top = stack[^1]
-      if top.kind == JObject: top[keys[^1]] = value
+      if top.kind == JObject:
+        release(top.fields.getOrDefault(keys[^1]))   # a key written twice keeps its last value
+        top[keys[^1]] = value
       else: top.add value
       ws()
       if i >= n: fail()

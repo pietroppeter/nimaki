@@ -68,6 +68,11 @@ coding agents*, so a change here is reviewed like any page. It is adapted from
   run it in the pull request that ports or advances a file.
 - `src/` must also compile with `nim js` (decision 0013): `nim r tools/difftest.nim --js` compares
   the JavaScript build with Pele, and CI runs it. The porting guide lists the Nim that only C runs.
+- Each public call runs `inTurn` (`src/nimaki/turns.nim`, decision 0026): a global that is filled
+  while drawing needs an `onThreadEnd` line. A type whose objects nest as deep as the source needs a
+  `=destroy` from `src/nimaki/deep.nim`: Nim frees a tree of refs by recursion.
+- An option that Pele does not have is off by default and works on the finished drawing
+  (decision 0025).
 - `src/diagrams/pie/parser.ts` becomes `src/nimaki/diagrams/pie/parser.nim`. The public entry
   point is `src/nimaki.nim` (`render(text, options)`), as Pele's `src/core.ts` is.
 - A part is done when `nim r tools/difftest.nim <type>` finds the Nim SVG identical, byte for
@@ -130,6 +135,7 @@ docs/                   the site: every page is a nimib notebook
   port.nim              the page The port: where nimaki comes from, how it was made, where it stands
   benchmark.nim         the page Benchmark: how fast nimaki draws, and how that is measured
   theming.nim           the page Theming: the --pele-* variables a drawing reads, and how to set them
+  using_nimaki.nim      the page Using nimaki: options, errors, the diagram as data, a PNG, threads
   data/                 roadmap.json, coverage.json, portmap.json, bench.json
   decisions/NNNN-*.md   the decision records; decisions.nim is their page
   divergences.md        the wanted differences from Pele (shown on the Decisions page)
@@ -209,7 +215,7 @@ nbSave
   page*), and the Pele pin: nothing to do in a page, `usePage` does it.
 - No remote assets: fonts, scripts and styles are in `docs/assets/`. `-d:singleFile` inlines
   them, for a page that must work alone.
-- A living page (home, the port, roadmap, coverage map, porting guide, benchmark, theming, this one) is kept up to date and
+- A living page (home, the port, roadmap, coverage map, porting guide, benchmark, theming, using, this one) is kept up to date and
   reads its data from `docs/data/`. A new living page gets a card
   on the home page, or on *The port* (`docs/port.nim`) when it is about the port.
 - Every link leads somewhere. Pages are served as `<name>/index.html`, so a post links the

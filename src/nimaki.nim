@@ -12,6 +12,7 @@
 ## types when a page needs them (`nimaki/web`). A type that is not registered raises Pele's
 ## `PeleError` for it, code `unsupported-diagram`.
 import nimaki/[core, errors, types, version, selection]
+from nimaki/turns import started
 import nimaki/text/measurer
 when drawn("pie"): import nimaki/diagrams/pie/index as pieIndex
 when drawn("timeline"): import nimaki/diagrams/timeline/index as timelineIndex
@@ -83,3 +84,5 @@ when drawn("usecase"): register(usecaseIndex.usecase)
 when drawn("venn"): register(vennIndex.venn)
 when drawn("ishikawa"): register(ishikawaIndex.ishikawa)
 when drawn("swimlane"): register(swimlaneIndex.swimlane)
+
+started()

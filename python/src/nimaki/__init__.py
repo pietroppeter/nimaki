@@ -96,6 +96,7 @@ def render(
     padding: float | None = None,
     max_width: float | None = None,
     responsive: bool | None = None,
+    standalone: bool | None = None,
     auto_direction: bool | None = None,
     direction_breakpoint: float | None = None,
     id_prefix: str | None = None,
@@ -112,7 +113,9 @@ def render(
 ) -> Rendered:
     """Draws a diagram. The options are Pele's render options; None is Pele's default.
 
-    `now` is the time a gantt chart treats as now. Raises PeleError when the text does not draw.
+    `standalone` is nimaki's own: with True the colours are written in the SVG, for programs that
+    do not read CSS variables (rsvg-convert, Inkscape, CairoSVG). `now` is the time a gantt chart
+    treats as now. Raises PeleError when the text does not draw.
     """
     options = {k: v for k, v in locals().items() if k != "source"}
     if now is not None:

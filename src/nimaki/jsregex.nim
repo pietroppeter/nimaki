@@ -32,6 +32,7 @@
 import std/[strutils, unicode, tables]
 import regex
 import regex/[nfatype, nfamatch2]
+import turns
 when defined(js): from js import handOver
 
 type
@@ -59,8 +60,8 @@ type
     first*: set[char]      ## the bytes a match can start with, when `firstKnown`
     firstKnown*: bool      ## false when a match can be empty, or the pattern is not read here
     slot: int
-      ## Where its engine is: a `jsre` literal's place in `literals` plus one, or minus one less
-      ## the place in `made` of a regex made at run time (0 for none).
+      ## Where its engine is: a `jsre` literal's place in `literals` plus one, or a
+      ## negative number for a regex made at run time (see `Dynamic`; 0 for none).
 
   JsMatch* = object
     ## The result of `exec`: `found` is false when nothing matched. Group 0 is the whole match.
@@ -480,10 +481,17 @@ func splitLiteral(lit: string): (string, string) =
 
 var literals: seq[Engine]
   ## The engine of each `jsre` literal, made the first time the literal matches.
-var dynamic: seq[Engine]
+type Dynamic = object
   ## The engine of each pattern made with `newRegExp`, once per pattern and flags: Pele makes
   ## some in a loop (`new RegExp(`[";]${prop}:...`)`), and JavaScript caches them as this does.
-var dynamicIndex: Table[string, int]
+  engines: seq[Engine]
+  index: Table[string, int]
+var constants, dynamic: Dynamic
+  ## Those the modules make as the program starts, which stay, and those a text makes, which a
+  ## thread that ends empties (`turns`). The slots of `constants` are the odd negative numbers.
+onThreadEnd:
+  reset literals
+  reset dynamic
 var slots {.compileTime.} = 0
 
 proc takeSlot(): int {.compileTime.} =
@@ -720,14 +728,17 @@ func made(pattern, flags, translated: string, slot: int): JsRegExp =
 
 proc dynamicSlot(pattern, flags: string): JsRegExp =
   let key = flags & "/" & pattern
-  let at = dynamicIndex.getOrDefault(key, -1)
-  if at >= 0:
-    let e = dynamic[at]
-    return made(pattern, flags, e.translated, -1 - at)
-  result = made(pattern, flags, translate(pattern, flags), -1 - dynamic.len)
-  when defined(js): dynamic.add Engine(translated: result.translated)  # matched natively
-  else: dynamic.add Engine(re: compiled(result), translated: result.translated)
-  dynamicIndex[key] = dynamic.high
+  template find(from1: Dynamic, first: int) =
+    let at = from1.index.getOrDefault(key, -1)
+    if at >= 0: return made(pattern, flags, from1.engines[at].translated, first - 2 * at)
+  template put(into: var Dynamic, first: int) =
+    result = made(pattern, flags, translate(pattern, flags), first - 2 * into.engines.len)
+    when defined(js): into.engines.add Engine(translated: result.translated)  # matched natively
+    else: into.engines.add Engine(re: compiled(result), translated: result.translated)
+    into.index[key] = into.engines.high
+  find(constants, -1)
+  find(dynamic, -2)
+  if starting(): put(constants, -1) else: put(dynamic, -2)
 
 func newRegExp*(pattern: string, flags = ""): JsRegExp =
   ## `new RegExp(pattern, flags)`, translated and compiled at run time (once per pattern).
@@ -760,7 +771,12 @@ template jsre*(pattern, flags: static string): JsRegExp =
   re
 
 proc engineOf(re: JsRegExp): Engine =
-  if re.slot < 0: return dynamic[-1 - re.slot]
+  if re.slot < 0:
+    if (re.slot and 1) == 1: return constants.engines[(-1 - re.slot) div 2]
+    let at = (-2 - re.slot) div 2
+    if at < dynamic.engines.len and dynamic.engines[at].translated == re.translated:
+      return dynamic.engines[at]
+    return engineOf(dynamicSlot(re.source, re.flags))   # its thread has ended
   if re.slot > literals.len: literals.setLen(re.slot)
   result = literals[re.slot - 1]
   if result == nil:

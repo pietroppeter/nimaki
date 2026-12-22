@@ -6,13 +6,14 @@
 ##
 ## JavaScript's `undefined` is `nil` here; YAML's `null` is a value of kind `yNull`.
 import std/[tables, strutils, math]
-import ../js
+import ../[deep, js]
 import ../jsregex
 import ../errors
 
 type
   YamlKind* = enum yNull, yBool, yNumber, yString, ySeq, yMap
-  YamlValue* = ref object
+  YamlValue* = ref YamlValueObj
+  YamlValueObj = object
     case kind*: YamlKind
     of yNull: discard
     of yBool: b*: bool
@@ -24,6 +25,12 @@ type
   YamlError* = object of CatchableError
   Incomplete = object of CatchableError
     ## A quoted scalar or flow collection runs past the text read so far.
+
+when defined(gcDestructors):
+  proc `=destroy`*(x: var YamlValueObj) {.raises: [].} =
+    destroyDeep(x, node, todo):
+      if node.kind == ySeq: giveAll(todo, node.items)
+      elif node.kind == yMap: giveAll(todo, node.fields)
 
 func ynull*(): YamlValue = YamlValue(kind: yNull)
 func ybool*(b: bool): YamlValue = YamlValue(kind: yBool, b: b)

@@ -1,7 +1,7 @@
 ## port-of: src/preprocess.ts
 ## port-status: conformant
 import std/[strutils, json, tables, sets]
-import errors, js, jsregex
+import deep, errors, js, jsregex
 import util/yaml
 
 type
@@ -33,7 +33,7 @@ func isLineTerminatorAt(s: string, i: int): bool =
 proc removeSpans(text: string, spans: seq[(int, int)], steps: Steps): string =
   if steps != nil:
     var edits: seq[Edit]
-    for (a, b) in spans: edits.add (a, b, 0)
+    for (a, b) in spans: edits.add (a, b, 0, 0)
     steps[].add edits
   var last = 0
   for (a, b) in spans:
@@ -55,7 +55,7 @@ proc cleanupComments*(text: string, steps: Steps = nil): string =
     let n = spaceLenAt(removed, i)
     if n == 0: break
     i += n
-  if steps != nil: steps[].add @[(0, i, 0)]
+  if steps != nil: steps[].add @[(0, i, 0, 0)]
   if i == 0: handOver(result, removed)
   else: handOver(result, removed[i .. ^1])
 
@@ -119,30 +119,46 @@ proc matchFrontMatter(text: string): (bool, FrontMatter) =
     j = text.find(needle, j + 1)
 
 proc merge(target, source: Config): Config =
-  for key, value in source.fields:
-    if key in UNSAFE_KEYS: continue
-    let current = target.fields.getOrDefault(key, nil)
-    if isRecord(value) and isRecord(current): discard merge(current, value)
-    elif isRecord(value): target.fields[key] = merge(ymap(), value)
-    else: target.fields[key] = value
+  ## Pele's recursive `merge`, with a list of its own: a config can be nested as deep as its text
+  ## is long.
+  var todo = @[(target, source)]
+  while todo.len > 0:
+    let (into, values) = todo.pop()
+    for key, value in values.fields:
+      if key in UNSAFE_KEYS: continue
+      let current = into.fields.getOrDefault(key, nil)
+      if isRecord(value):
+        if isRecord(current): todo.add (current, value)
+        else:
+          let copy = ymap()
+          into.fields[key] = copy
+          todo.add (copy, value)
+      else: into.fields[key] = value
   target
 
 proc fromJson*(j: JsonNode): YamlValue =
-  ## A JSON value as the YAML value frontmatter would give (used for `config` in options).
-  case j.kind
-  of JNull: ynull()
-  of JBool: ybool(j.bval)
-  of JInt: ynum(float(j.num))
-  of JFloat: ynum(j.fnum)
-  of JString: ystr(j.str)
-  of JArray:
-    var items: seq[YamlValue]
-    for it in j.elems: items.add fromJson(it)
-    yseq(items)
-  of JObject:
-    let m = ymap()
-    for k, v in j.fields: m.fields[k] = fromJson(v)
-    m
+  ## A JSON value as the YAML value frontmatter would give (used for `config` in options), read
+  ## without recursion, as `merge`.
+  var todo: seq[(JsonNode, YamlValue)]
+  proc shallow(j: JsonNode): YamlValue =
+    ## The value itself; the items of a list or a map come later, from `todo`.
+    case j.kind
+    of JNull: ynull()
+    of JBool: ybool(j.bval)
+    of JInt: ynum(float(j.num))
+    of JFloat: ynum(j.fnum)
+    of JString: ystr(j.str)
+    of JArray, JObject:
+      let list = if j.kind == JArray: yseq(@[]) else: ymap()
+      todo.add (j, list)
+      list
+  result = shallow(j)
+  while todo.len > 0:
+    let (source, into) = todo.pop()
+    if source.kind == JArray:
+      for it in source.elems: into.items.add shallow(it)
+    else:
+      for k, v in source.fields: into.fields[k] = shallow(v)
 
 type DirectiveMatch = object
   first, last: int
@@ -214,7 +230,9 @@ proc directives(text: string, config: Config, steps: Steps): string =
       config.fields["wrap"] = ybool(true)
     elif (kind == "init" or kind == "initialize") and match.hasArgs and match.args != "":
       try:
-        let args = fromJson(jsonParse(jsTrim(match.args)))
+        let json = jsonParse(jsTrim(match.args))
+        let args = fromJson(json)
+        release(json)
         if isRecord(args): discard merge(config, args)
       except CatchableError:
         discard # Mermaid ignores an init directive whose body is not valid JSON.
@@ -268,7 +286,7 @@ proc preprocess*(source: string, steps: Steps = nil): Preprocessed =
       inc lineOffset
       i = text.find('\n', i + 1)
     handOver(text, text[front.length .. ^1])
-    if steps != nil: steps[].add @[(0, front.length, 0)]
+    if steps != nil: steps[].add @[(0, front.length, 0, 0)]
 
   handOver(text, directives(text, config, steps))
   handOver(result.text, cleanupComments(text))
@@ -321,7 +339,7 @@ proc dropColorSemicolons(text: string, keyword: string, steps: Steps): string =
       # text (1,600 classDef lines without one read the whole text back each).
       let semi = if lineEnd - 1 > hash: text.rfind(';', start = hash + 1, last = lineEnd - 1) else: -1
       if semi > hash:
-        if edits >= 0: steps[edits].add (semi, semi + 1, 0)
+        if edits >= 0: steps[edits].add (semi, semi + 1, 0, 0)
         output.add text[last ..< semi]
         last = semi + 1
     start = if lineEnd >= text.len: -1 else: text.find(keyword, lineEnd + 1)
@@ -335,5 +353,6 @@ proc encodeEntities*(text: string, steps: Steps = nil): string =
   let edits = recording(steps)
   text.replace(RE_ENTITY, proc (m: JsMatch): string =
     let inner = m[0][1 ..< m[0].len - 1]
-    result = (if RE_INT.test(inner): "ﬂ°°" else: "ﬂ°") & inner & "¶ß"
-    if edits >= 0: steps[edits].add (m.index, m.stop, result.len))
+    let number = RE_INT.test(inner)
+    result = (if number: "ﬂ°°" else: "ﬂ°") & inner & "¶ß"
+    if edits >= 0: steps[edits].add (m.index, m.stop, result.len, (if number: 3 else: 2)))

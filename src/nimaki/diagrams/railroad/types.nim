@@ -5,12 +5,14 @@
 ## choice's `alternatives` and the `element` of an optional or a repetition are all `kids`, in
 ## the order Pele's `parts` lists them (src/nimaki/modeljson.nim writes it as Pele's union).
 import std/tables
+import ../../deep
 
 type
   NodeKind* = enum
     nkTerminal, nkNonterminal, nkSpecial, nkSequence, nkChoice, nkOptional, nkRepetition
 
-  RailroadNode* = ref object
+  RailroadNode* = ref RailroadNodeObj
+  RailroadNodeObj = object
     kind*: NodeKind
     text*: string     ## a terminal's value, a non-terminal's name, a special's text
     kids*: seq[RailroadNode]
@@ -30,6 +32,10 @@ type
       ## Every rule in source order. A name defined twice appears twice.
     byName: OrderedTable[string, RailroadRule]
       ## The rule of each name, the later definition of a name defined twice (Pele's `getRule`).
+
+when defined(gcDestructors):
+  proc `=destroy`*(x: var RailroadNodeObj) {.raises: [].} =
+    destroyDeep(x, node, todo): giveAll(todo, node.kids)
 
 proc addRule*(model: RailroadModel, rule: RailroadRule) =
   model.rules.add rule
