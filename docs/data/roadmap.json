@@ -1068,10 +1068,12 @@
           "id": "nimaid",
           "kind": "research",
           "title": "nimaki and Nimaid, side by side",
-          "what": "Nimaid (github.com/ghazalialshafi/nimaid, by Ghazali) is another Mermaid renderer written in Nim, announced on the Nim forum on 16 November 2026. Pietro asked on 22 December 2026 for a short factual post comparing the two: what each draws and outputs, how each is built and tested, how each does on nimaki's corpus, and how fast each draws. Neutral, numbers from a script and a data file. Published after the fixes of review-fixes, since they may change nimaki's numbers.",
+          "what": "Nimaid (github.com/ghazalialshafi/nimaid, by Ghazali) is another Mermaid renderer written in Nim, announced on the Nim forum on 16 November 2026. Pietro asked on 22 December 2026 for a short factual post comparing the two: what each draws and outputs, how each is built and tested, how each does on nimaki's corpus, and how fast each draws. Neutral, numbers from a script and a data file. Published after the fixes of review-fixes, since they may change nimaki's numbers. Done on 22 December 2026 (post nimaki and Nimaid), after the fixes of review-fixes: Nimaid 0.6.1 draws 1,095 of the 1,116 corpus cases of its 18 types that Pele draws, and nimaki draws the cases both draw several times faster.",
           "done_when": "A devlog post compares nimaki and Nimaid on features, diagram types, the corpus and speed, with the script that measured them and its data.",
           "owner": "Compare Nimaid with nimaki privately",
-          "status": "started"
+          "status": "done",
+          "post": "nimaki-and-nimaid",
+          "pr": "136"
         }
       ]
     }

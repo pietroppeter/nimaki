@@ -119,6 +119,7 @@ nbText: &"""
 | Text in the SVG | letters as shapes by default, or as text | text, measured with Pele's table |
 | Emoji | drawn in colour from a font it ships | left to the reader's font |
 | Themes | Mermaid's five, and `themeVariables` | Pele's colours as CSS variables, light and dark |
+| Colours in the SVG | plain colours | CSS variables, or plain colours with the option `standalone` (page [Using nimaki](../../using-nimaki/)) |
 | From the command line | yes | no |
 | From other languages | C, Python, WebAssembly (npm) | C, Python |
 | In a web page | WebAssembly | JavaScript (`nim js`) |
