@@ -10,7 +10,14 @@
 import std/[os, osproc, strutils]
 import common
 
-const flags = "--app:lib -d:release -d:useMalloc -d:strip --hints:off --warnings:off"
+const flags = "--app:lib -d:release -d:useMalloc -d:strip --hints:off --warnings:off" &
+  # the host's signals stay the host's: with Nim's handlers, Ctrl-C ended Python at once
+  " -d:noSignalHandler" &
+  # without a name of its own, a macOS library carries the path it was built at; without
+  # -static, a Windows one needs MinGW's own DLLs beside it
+  (when defined(macosx): " --passL:-Wl,-install_name,@rpath/libnimaki.dylib"
+   elif defined(windows): " --passL:-static"
+   else: "")
 
 proc libName(): string =
   when defined(windows): "nimaki.dll"

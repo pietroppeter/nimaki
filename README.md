@@ -34,7 +34,8 @@ writeFile "pets.svg", render("pie title Pets\n  \"Dogs\" : 386\n  \"Cats\" : 85"
   [Theming](https://pietroppeter.github.io/nimaki/theming/) lists the variables and how to set them.
 - **Small to depend on.** Its only dependency is nitely's pure Nim `regex` (with its Unicode
   tables). From other languages, the C interface (`src/nimaki/capi.h`: `nimaki_render`,
-  `nimaki_parse`) does the same through a shared library.
+  `nimaki_parse`) does the same through a shared library; [`python/`](python/README.md) is a
+  Python package over it, with wheels for Linux, macOS and Windows.
 - **Exact.** Each build draws the same bytes as [Pele](https://github.com/obsidianmd/pele) on
   all 2118 test diagrams of the corpus.
 

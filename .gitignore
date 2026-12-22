@@ -23,5 +23,13 @@ tools/*
 !tools/peletests/
 !tools/wasm/
 node_modules/
+# the Python package: the library its build copies in, and what uv and pytest leave
+python/dist/
+python/.venv/
+python/src/nimaki/*nimaki.dylib
+python/src/nimaki/*nimaki.so
+python/src/nimaki/*nimaki.dll
+__pycache__/
+.pytest_cache/
 docs/assets/nimaki.js
 docs/assets/nimaki-*.js

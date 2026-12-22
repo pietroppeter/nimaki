@@ -6,7 +6,8 @@
 #
 # 1. Nim: when `nim` is not on the PATH, the GitHub nightly $NIM_NIGHTLY (default
 #    latest-version-2-2) goes into $NIM_HOME (default ~/.local/nim). GitHub, not nim-lang.org,
-#    because sandboxes often block nim-lang.org.
+#    because sandboxes often block nim-lang.org. The files of a dated nightly start with Nim's
+#    version: $NIM_PREFIX (nim-2.2.14-).
 # 2. PCRE, which nimib's markdown loads at run time (Debian/Ubuntu, with apt).
 # 3. The docs' dependencies at the commits of deps.lock, into deps/ (not committed).
 # 4. The pinned Pele (reference/PIN): its source into reference/pele/ and its npm package, the
@@ -26,6 +27,7 @@ if ! command -v nim >/dev/null 2>&1; then
   case "$(uname -s)-$(uname -m)" in
     Linux-x86_64) nimArchive=linux_x64.tar.xz ;;
     Linux-aarch64) nimArchive=linux_arm64.tar.xz ;;
+    Darwin-arm64) nimArchive=macosx_arm64.tar.xz ;;
     Darwin-*) nimArchive=macosx_x64.tar.xz ;;
     *) log "no Nim nightly for $(uname -sm): install Nim 2.2 and rerun"; exit 1 ;;
   esac
@@ -33,7 +35,7 @@ if ! command -v nim >/dev/null 2>&1; then
   trap 'rm -rf "$tmp"' EXIT
   log "nim not found: downloading the $NIM_NIGHTLY nightly into $NIM_HOME"
   curl -sSfL --retry 6 --retry-delay 15 --retry-all-errors -o "$tmp/nim.tar.xz" \
-    "https://github.com/nim-lang/nightlies/releases/download/$NIM_NIGHTLY/$nimArchive"
+    "https://github.com/nim-lang/nightlies/releases/download/$NIM_NIGHTLY/${NIM_PREFIX:-}$nimArchive"
   tar -xf "$tmp/nim.tar.xz" -C "$tmp"
   rm -rf "$NIM_HOME" && mkdir -p "$(dirname "$NIM_HOME")"
   mv "$tmp"/nim-*/ "$NIM_HOME"

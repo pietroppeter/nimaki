@@ -38,7 +38,8 @@ coding agents*, so a change here is reviewed like any page. It is adapted from
   `src/nimaki/version.nim`, adds its section to `CHANGELOG.md`, passes
   `nim r tools/installcheck.nim`, then is tagged `vX.Y.Z` on a green `main` (decision 0020).
   When the release is published, a workflow attaches the JavaScript files a page loads
-  (`.github/workflows/release.yml`, decision 0023).
+  (`.github/workflows/release.yml`, decision 0023), and another the Python wheels
+  (`.github/workflows/wheels.yml`, decision 0024).
 - The pull request that ships a step sets its `status` to `done`, `post` and `pr` in the roadmap;
   the one that ports a part updates its row in `docs/data/coverage.json`. Both are living pages
   (Roadmap, Coverage map), so the site always says where the port stands.
@@ -94,6 +95,8 @@ coding agents*, so a change here is reviewed like any page. It is adapted from
   (Nim from GitHub nightlies, PCRE for the pages), clones the dependencies at the commits
   of `deps.lock` into `deps/` (not committed; `nim.cfg` puts them on the path) and fetches the
   pinned Pele (`reference/fetch.sh`; Node 20 or later must be installed). Safe to rerun.
+- `uv run --project python pytest python/tests` tests the Python package; it needs uv, and
+  pypi.org for hatchling and pytest.
 - `nim r tests/all.nim` runs the tests. `nim r docs/all.nim` builds every page. The HTML is not
   committed: CI builds it and deploys `docs/` to GitHub Pages from `main`.
 - The renderer (`src/`) needs Nim's standard library and one dependency, nitely's pure Nim
@@ -101,7 +104,8 @@ coding agents*, so a change here is reviewed like any page. It is adapted from
   tabelline are for the pages.
 - To change a dependency, change its commit in `deps.lock` (and `nim.cfg` for a new one), rerun
   the setup, build the pages.
-- Network: GitHub, registry.npmjs.org and the Nim nightlies are enough. If a step needs another
+- Network: GitHub, registry.npmjs.org and the Nim nightlies are enough (and pypi.org, for the
+  Python package). If a step needs another
   host, list it for Pietro and carry on without it.
 
 ## Layout
@@ -112,6 +116,7 @@ src/nimaki/version.nim  the version of nimaki and the Pele it draws as (decision
 nimaki.nimble           the package; CHANGELOG.md the releases
 src/nimaki/             the port, paths after Pele's src/ (diagrams/<type>/, layout/, svg/, text/)
 tests/                  tests; tests/all.nim runs them all
+python/                 the Python package: ctypes over the C ABI (src/nimaki/capi.nim)
 corpus/cases.json       the referee's inputs, built from Pele by tools/corpus.mjs (rebuilt only when the pin moves)
 corpus/diagrammari.json the Mermaid text of diagrammari, by tools/corpus_diagrammari.nim (pin: reference/DIAGRAMMARI)
 reference/              PIN (the snapshot), DIAGRAMMARI, fetch.sh; pele/, npm/, diagrammari/ are fetched, not committed
