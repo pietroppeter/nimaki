@@ -43,7 +43,7 @@ nbText: &"""
 - **Themed by the page.** Every colour in a drawing is a CSS variable with Pele's default as
   fallback, so a page restyles it, light or dark, without drawing it again; Mermaid's own themes
   are ignored, as in Pele. [Theming](theming/) lists the variables and how to set them.
-- **Small to depend on**: `requires "nimaki == 0.2.0"`, and its only dependency is nitely's pure
+- **Small to depend on**: `requires "nimaki == 0.3.0"`, and its only dependency is nitely's pure
   Nim `regex` (with its Unicode tables). From Python, the package in
   [`python/`](https://github.com/pietroppeter/nimaki/tree/main/python) (`nimaki.render`); from
   other languages, a C interface (`nimaki_render`) does the same through a shared library.

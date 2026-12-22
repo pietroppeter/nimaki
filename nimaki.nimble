@@ -1,6 +1,6 @@
 # Package
 
-version       = "0.2.0"
+version       = "0.3.0"
 author        = "Pietro Peterlongo"
 description   = "Mermaid text to SVG diagrams in Nim, native and JavaScript: a port of Pele, identical to it byte for byte"
 license       = "MIT"

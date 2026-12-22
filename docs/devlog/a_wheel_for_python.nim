@@ -206,7 +206,12 @@ nbNote """
 - **PyPI?** With the package there, `pip install nimaki` would work. On 16 December 2026 the name
   was free. It needs an account of yours, and PyPI can then trust the workflow with no password
   kept in the repository.
+  *Pietro's answer, 22 December 2026: yes, he will publish it on PyPI. Each release now does it,
+  by trusted publishing (`.github/workflows/wheels.yml`, [decision 0024](../../decisions/#0024-a-python-package-over-the-c-abi)).*
 - **Decision 0024** is *proposed*: is this the package you want, and do releases carry its wheels?
+  *Pietro's answer, 22 December 2026: yes; the pull request is merged and the decision is
+  accepted, with one addition: the Python API is low level and may change before 1.0, since
+  diagrammari will be the opinionated package for Python.*
 - **Claims from a fork**: is a step that arrives with its work fine, or should the claim come first,
   as a pull request you merge?
 """, nkQuestion, "For Pietro"
