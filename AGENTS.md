@@ -127,6 +127,7 @@ docs/                   the site: every page is a nimib notebook
   blocks.nim            the blocks of the pages, the pin, and usePage / usePost
   site.nim              the data the living pages share
   review.nim            the review mode (tabelline's, copied unchanged), assets/review.js
+  port.nim              the page The port: where nimaki comes from, how it was made, where it stands
   benchmark.nim         the page Benchmark: how fast nimaki draws, and how that is measured
   theming.nim           the page Theming: the --pele-* variables a drawing reads, and how to set them
   data/                 roadmap.json, coverage.json, portmap.json, bench.json
@@ -208,8 +209,9 @@ nbSave
   page*), and the Pele pin: nothing to do in a page, `usePage` does it.
 - No remote assets: fonts, scripts and styles are in `docs/assets/`. `-d:singleFile` inlines
   them, for a page that must work alone.
-- A living page (home, roadmap, coverage map, porting guide, benchmark, theming, this one) is kept up to date and
-  reads its data from `docs/data/`. A new living page gets a card on the home page.
+- A living page (home, the port, roadmap, coverage map, porting guide, benchmark, theming, this one) is kept up to date and
+  reads its data from `docs/data/`. A new living page gets a card
+  on the home page, or on *The port* (`docs/port.nim`) when it is about the port.
 - Every link leads somewhere. Pages are served as `<name>/index.html`, so a post links the
   roadmap as `../../roadmap/` and another post as `../<slug>/`. After building the pages,
   `nim r tools/links.nim` checks every link inside the site (files and `#anchors`) and to files
