@@ -73,25 +73,10 @@ the same picture, byte for byte, that [Pele](https://github.com/obsidianmd/pele)
 written in [Nim](https://nim-lang.org/), and today it is introduced to the people who write Nim,
 on [the Nim forum](https://forum.nim-lang.org/). So this third domain article (after [a web
 page](../opening-a-web-page/) and [a kitchen](../a-kitchen-on-friday-night/)) turns the drawing
-back on the language that made it: Nim's story, its compilers, its memory, its packages, and
-nimaki's own place among them. Every diagram below is drawn by nimaki, and Pele drew the same
-bytes when this page was built.
-
-## The findings, first
-
-- **Two compilers, one language.** Nim 2 is the compiler people use today; its latest release,
-  2.4, came out on 28 October 2026 with incremental compilation (rebuilding only what changed).
-  [Nimony](https://github.com/nim-lang/nimony) is the new implementation that will be Nim 3: its
-  phases are separate programs that pass the code to each other as text files in a format called
-  NIF.
-- **Memory is counted, not traced.** Since Nim 2.0, the default way to free memory is ORC:
-  every object counts its owners and is freed when the count reaches zero, and a small cycle
-  collector catches the objects that keep each other alive.
-- **{packages["packages"].getInt.thousands} packages** are in Nim's package list today, the list
-  `nimble install` reads. nimaki leans on two of them, nitely's `regex` and `unicodedb`.
-- **nimaki is {moduleCount} modules to the Nim compiler**, joined by {importCount.thousands}
-  imports: `nim genDepend` lists them, and a diagram below groups them. Its own source is
-  {allLines.thousands} lines of Nim.
+back on the language that made it, with Nim's own data: its history from the first commit, its
+two compilers, how it frees memory, its releases, its grammar, its packages, and the modules of
+nimaki itself. Every diagram below is drawn by nimaki, and Pele drew the same bytes when this
+page was built.
 
 ## A short history
 
@@ -582,10 +567,14 @@ article.
 
 ## nimaki among the modules
 
-The Nim compiler can say what a program imports: `nim genDepend src/nimaki.nim` writes every
-import it follows, {importCount.thousands} of them between {moduleCount} modules
-(as Nim {imports["compiler"].getStr.split(' ')[3]} saw them). The script that asked is folded under the diagram. Grouped in
-six, with the number of imports across each pair of groups on the arrows:
+In Nim, a *module* is one `.nim` file, and an *import* is a line where one file asks to use
+another (`import std/strutils`). To build nimaki, the compiler reads {moduleCount} files: nimaki's
+own {modules["entry"] + modules["types"] + modules["core"]}, and {modules["std"] + modules["regex"] + modules["unicodedb"]}
+from Nim's standard library and the two packages nimaki uses. Between them there are
+{importCount.thousands} imports. The compiler can list them all: `nim genDepend src/nimaki.nim`
+writes one line per import (here as Nim {imports["compiler"].getStr.split(' ')[3]} saw them; the
+script that asked is folded under the diagram). Grouped in six, with the number of imports from
+one group to another on the arrows:
 """
 
 const groupLabel = {"entry": "src/nimaki.nim, the entry point", "types": "diagram types", "core": "nimaki's shared core",
@@ -699,30 +688,6 @@ The C build draws the {bench["cases"].getInt.thousands} diagrams of the corpus i
 {bench["rounds"].getInt} rounds, on {bench["date"].getStr}). The Python wheel is the C library, so it
 draws as fast. WebAssembly and `nimaki.js` run in a browser, and in Node, as Pele does.
 
-## Ideas this page did not draw
-
-Pietro reads these articles in review mode and keeps what works, so here are more diagrams the
-same story could use:
-
-- a *class diagram* of a Nim type hierarchy (`object`, `ref object`, `of RootObj`) and Nimony's
-  new sum types;
-- a *gantt chart* of a release cycle, from branching to the patch releases;
-- a *sankey diagram* of nimaki's imports, module by module, instead of the five groups;
-- a *quadrant chart* of the backends (how fast the result runs, where it runs).
-"""
-
-nbNote &"""Which of these diagrams should stay, and which of the ideas above should be drawn?
-
-**Pietro's answer** (22 December 2026): all the diagrams stay, and all four ideas are drawn. They
-are on the page since [PR 129](https://github.com/pietroppeter/nimaki/pull/129):
-[objects and sum types](#objects-and-the-new-sum-types) (sum types are in Nim 2.4 too, not only
-in Nimony), the gantt chart under [Where releases come from](#where-releases-come-from), the sankey
-under [nimaki among the modules](#nimaki-among-the-modules), drawn part by part (module by module,
-{moduleCount} modules, does not fit a phone), and [nimaki's builds](#nimaki-s-builds). His review also
-asked for more on the timeline: the first commits, the first announcement, every NimConf and Nim at FOSDEM.""",
-  nkQuestion, "For Pietro"
-
-nbText: &"""
 ## What this changes for the port
 
 - Nothing to fix: the {drawn} diagrams of this page are new inputs that nimaki draws as Pele does.
