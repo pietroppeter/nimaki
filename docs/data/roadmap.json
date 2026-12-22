@@ -1063,6 +1063,15 @@
           "status": "done",
           "post": "an-adversarial-review",
           "pr": "137"
+        },
+        {
+          "id": "nimaid",
+          "kind": "research",
+          "title": "nimaki and Nimaid, side by side",
+          "what": "Nimaid (github.com/ghazalialshafi/nimaid, by Ghazali) is another Mermaid renderer written in Nim, announced on the Nim forum on 16 November 2026. Pietro asked on 22 December 2026 for a short factual post comparing the two: what each draws and outputs, how each is built and tested, how each does on nimaki's corpus, and how fast each draws. Neutral, numbers from a script and a data file. Published after the fixes of review-fixes, since they may change nimaki's numbers.",
+          "done_when": "A devlog post compares nimaki and Nimaid on features, diagram types, the corpus and speed, with the script that measured them and its data.",
+          "owner": "Compare Nimaid with nimaki privately",
+          "status": "started"
         }
       ]
     }
