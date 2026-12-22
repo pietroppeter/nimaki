@@ -10,7 +10,7 @@
 ##   nimaki_parse(request) -> answer      the diagram's model, as Pele's `parse` gives it
 ##   nimaki_free(answer)
 ##   nimaki_pele_version() -> "1.13.0"    the Pele this build draws as (version.nim)
-##   nimaki_version() -> "0.3.0"          the release of nimaki (version.nim, decision 0020)
+##   nimaki_version() -> "0.4.0"          the release of nimaki (version.nim, decision 0020)
 ##
 ## request: {"source": "<Mermaid text>", "options": {...}}, with Pele's render options by their
 ##          names: fontSize, fontFamily, fontFamilyMono, monospace, padding, maxWidth, idPrefix,
