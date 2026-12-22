@@ -69,12 +69,12 @@ func trimRows(text: string, edits: var seq[Edit]): string =
         # Preserve blank first fields, which Mermaid accepts as empty names.
         if i == 0 or q == 10 or q == 13 or ((p == 10 or p == 13) and q != 44):
           result.add text[kept ..< i]
-          edits.add (i, j, 0)
+          edits.add (i, j, 0, 0)
           kept = j
         i = j
       else:
         inc i
-  if stop < text.len: edits.add (stop, text.len, 0)
+  if stop < text.len: edits.add (stop, text.len, 0, 0)
   result.add text[kept ..< stop]
 
 proc prepare(text: string, steps: var seq[seq[Edit]], track: bool): string =
@@ -86,7 +86,7 @@ proc prepare(text: string, steps: var seq[seq[Edit]], track: bool): string =
     let lead = collapsed.len - jsTrimStart(collapsed).len
     steps.add edits
     steps.add replacements(rows, RE_LINE_BREAKS, 1)
-    steps.add @[(0, lead, 0), (lead + result.len, collapsed.len, 0)]
+    steps.add @[(0, lead, 0, 0), (lead + result.len, collapsed.len, 0, 0)]
 
 proc prepareTextForParsing*(text: string): string =
   ## Unlike Mermaid's sankeyUtils, also trim row edges outside quoted fields.

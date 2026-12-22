@@ -4,7 +4,7 @@
 ## Port notes: Pele keys the width budgets by node object in a Map; here by the node (a ref, which hashes by identity).
 import std/[options, strutils, tables, hashes]
 from std/math import ceil
-import ../../js
+import ../../[deep, js]
 import ../../preprocess
 import ../../svg/[builder, root, theme]
 import ../../text/[entities, label, measurer]
@@ -18,7 +18,8 @@ type
   Kind = enum
     Terminal, NonTerminal, Special, Sequence, Choice, Bypass, Loop, Folded
 
-  Box = ref object
+  Box = ref BoxObj
+  BoxObj = object
     ## A laid-out element. The track enters at the left edge and leaves at the right edge on one
     ## baseline, with `up` above it and `down` below it.
     kind: Kind
@@ -33,6 +34,10 @@ type
     size, padding, height: float
     gap, sep: float  ## space between elements in a sequence, and between stacked branches
     arc: float
+
+when defined(gcDestructors):
+  proc `=destroy`(x: var BoxObj) {.raises: [].} =
+    destroyDeep(x, node, todo): giveAll(todo, node.kids)
 
 const
   LEAD = 12.0

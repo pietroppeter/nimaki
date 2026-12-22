@@ -3,7 +3,7 @@
 import std/[strutils, sets, tables]
 from std/math import PI, isNaN, `mod`
 import ../jsmath
-import ../js, ../jsregex
+import ../js, ../jsregex, ../turns
 
 const DARK = toHashSet("black blue blueviolet brown crimson darkblue darkcyan darkgreen darkmagenta darkolivegreen darkorchid darkred darkslateblue darkslategray darkviolet dimgray firebrick forestgreen green indigo maroon mediumblue mediumslateblue mediumvioletred midnightblue navy olive purple rebeccapurple royalblue saddlebrown seagreen sienna slateblue steelblue teal".split(' '))
   ## Named colors that #fff contrasts with more than #1f1f1f does, and the rest.
@@ -108,6 +108,7 @@ func opacity(shape: string): float =
   for m in RE_OPACITIES.matches(shape): result *= amount(jsTrim(m[1]), 1)
 
 var known = initTable[string, (bool, string)]()
+onThreadEnd: reset known
 
 proc pick(shape, text: string): (bool, string) =
   let fill = RE_FILL.exec(shape)

@@ -5,7 +5,7 @@
 ## `RelationEnd` (a number or 'none') is an int, NONE (-1) for 'none'. Maps are ordered tables.
 import std/[hashes, options, tables]
 import members
-import ../../model
+import ../../[deep, model]
 
 const NONE* = -1
   ## RelationEnd 'none'
@@ -53,7 +53,8 @@ type
   ClassInterface* = object
     id*, label*, classId*: string
 
-  NamespaceNode* = ref object
+  NamespaceNode* = ref NamespaceNodeObj
+  NamespaceNodeObj = object
     id*, label*: string
     classes*: OrderedTable[string, ClassNode]
     notes*: OrderedTable[string, ClassNote]
@@ -65,3 +66,7 @@ type
   StyleClass* = ref object
     id*: string
     styles*, textStyles*: seq[string]
+
+when defined(gcDestructors):
+  proc `=destroy`*(x: var NamespaceNodeObj) {.raises: [].} =
+    destroyDeep(x, node, todo): giveAll(todo, node.children)

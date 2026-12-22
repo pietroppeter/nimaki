@@ -19,6 +19,9 @@ type
     fontSize*: Option[float]
     idPrefix*: Option[string]
     responsive*: Option[bool]
+    standalone*: Option[bool]
+      ## nimaki's own (decision 0025): the colours written in the drawing, for programs that do
+      ## not read CSS variables, instead of asked from the page.
     maxWidth*: Option[float]          ## the width the host has for the diagram, in pixels
     autoDirection*: Option[bool]
     directionBreakpoint*: Option[float]

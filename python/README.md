@@ -23,8 +23,10 @@ except nimaki.PeleError as e:
     print(e.code, e.line, e.column, e)
 ```
 
-The options are Pele's render options in snake case (`max_width`, `id_prefix`, `config`...);
-`help(nimaki.render)` lists them. Icons and math, which Pele takes as callbacks, are not offered.
+The options are Pele's render options in snake case (`max_width`, `id_prefix`, `config`...), and
+`standalone=True`, which writes the colours in the SVG for programs that are not browsers (for a
+PNG with CairoSVG, for example); [Using nimaki](https://pietroppeter.github.io/nimaki/using/)
+explains them all. Icons and math, which Pele takes as callbacks, are not offered.
 Threads may call it; their calls take turns.
 A process must not fork while one of its threads draws.
 

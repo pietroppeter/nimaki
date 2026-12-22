@@ -13,6 +13,7 @@ from std/math import floor, ceil, `mod`
 import ../../js
 import ../../jsdate
 import ../../jsregex
+import ../../turns
 
 const MONTHS* = ["January", "February", "March", "April", "May", "June", "July", "August", "September",
                  "October", "November", "December"]
@@ -335,6 +336,10 @@ proc readerFor(token: string): Option[Step] =
   else: none(Step)
 
 var lastCompiled: tuple[temp: string, steps: seq[Step], ok, valid: bool]
+onThreadEnd:
+  reset lastAdvanced
+  reset lastFormat
+  reset lastCompiled
 
 proc compileNew(temp: string): Option[seq[Step]] =
   # dayjs expands localized tokens through a locale table the English locale does not have, and fails.

@@ -1060,7 +1060,9 @@
           "what": "An adversarial review of 0.3.0 (22 December 2026) found the drawings exact and the weak points around them. Pietro asked the same day for all the easy or necessary fixes: an option for drawings that programs other than browsers can read (plain colours instead of CSS variables), render callable from threads and async handlers, an error instead of a crash for a diagram nested too deeply, the error position after a code such as #quot;, the UTC rule of gantt on the page of differences, and a page on using nimaki from Nim (the options, the diagram as data, a PNG).",
           "done_when": "Each fix has a test, the default drawings are still identical to Pele's, and a devlog post explains them.",
           "owner": "Review nimaki adversarially from scratch",
-          "status": "started"
+          "status": "done",
+          "post": "an-adversarial-review",
+          "pr": "137"
         }
       ]
     }

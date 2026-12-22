@@ -12,6 +12,7 @@ import std/strutils except unescape
 import ../common/tokens except ACC_TITLE, ACC_DESCR
 import ../../js
 import types
+import ../../deep
 import ../../jsregex
 
 export tokens except ACC_TITLE, ACC_DESCR
@@ -114,7 +115,8 @@ proc unescape*(text: string): string =
       inc i
 
 type
-  Part* = ref object
+  Part* = ref PartObj
+  PartObj = object
     ## A node of any of the four syntax trees.
     kind*: string            ## the TypeScript `$type`
     text*: string            ## value, name, text, dot, operator or repeat ("" for undefined)
@@ -128,6 +130,10 @@ type
   Grammar* = object
     title*, accTitle*, accDescr*: string   ## "" for undefined
     rules*: seq[RuleAst]
+
+when defined(gcDestructors):
+  proc `=destroy`*(x: var PartObj) {.raises: [].} =
+    destroyDeep(x, node, todo): giveAll(todo, node.kids)
 
 proc parseGrammar*(src: string, types: seq[TokenType], meta: int,
                    unquote: proc (text: string): string, rule: proc (r: Reader): RuleAst): Grammar =

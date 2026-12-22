@@ -32,6 +32,7 @@ proc toOptions*(j: JsonNode): RenderOptions =
   if j.isNil: return
   if j.hasKey("fontSize"): result.fontSize = some(j["fontSize"].getFloat)
   if j.hasKey("padding"): result.padding = some(j["padding"].getFloat)
+  if j.hasKey("standalone"): result.standalone = some(j["standalone"].getBool)
   if j.hasKey("maxWidth"): result.maxWidth = some(j["maxWidth"].getFloat)
   if j.hasKey("idPrefix"): result.idPrefix = some(j["idPrefix"].getStr)
   if j.hasKey("responsive"): result.responsive = some(j["responsive"].getBool)

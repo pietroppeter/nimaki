@@ -94,6 +94,7 @@ proc toOptions*(o: JsObject): RenderOptions =
   if has"fontSize": result.fontSize = some(o["fontSize"].num)
   if has"idPrefix": result.idPrefix = some(o["idPrefix"].str)
   if has"responsive": result.responsive = some(o["responsive"].to(bool))
+  if has"standalone": result.standalone = some(o["standalone"].to(bool))
   if has"maxWidth": result.maxWidth = some(o["maxWidth"].num)
   if has"autoDirection": result.autoDirection = some(o["autoDirection"].to(bool))
   if has"directionBreakpoint": result.directionBreakpoint = some(o["directionBreakpoint"].num)

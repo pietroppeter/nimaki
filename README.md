@@ -29,6 +29,7 @@ writeFile "diagram.svg", render(text).svg
 ```
 
 This writes the drawing above. `render` works the same in programs built with `nim js`.
+[Using nimaki](https://pietroppeter.github.io/nimaki/using/) has the options, and how to get a PNG.
 
 ## Python
 

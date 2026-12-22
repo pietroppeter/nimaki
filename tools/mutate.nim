@@ -4,7 +4,8 @@
 ## tools/oracle.mjs) and nimaki answer every copy, and the answers are compared byte for byte,
 ## errors included. The corpus is written by people, in ASCII mostly; this asks what happens to
 ## the same text with a character a reader's eye skips: a no-break space, a line separator, a
-## byte order mark, a letter outside the Basic Multilingual Plane.
+## byte order mark, a letter outside the Basic Multilingual Plane; and with one of Mermaid's
+## entity codes, whose placeholders shift every position after them.
 ##
 ##   nim r tools/mutate.nim                 3 copies of every ported case, seed 7
 ##   options:
@@ -23,7 +24,9 @@ import nimaki
 const inserts* = [
   ("\u00A0", "no-break space"), ("\u2028", "line separator"), ("\uFEFF", "byte order mark"),
   ("\u200B", "zero-width space"), ("\u3000", "ideographic space"), ("é", "é"), ("Ω", "Ω"),
-  ("𝐀", "mathematical bold A (outside the BMP)"), ("😀", "emoji (outside the BMP)")]
+  ("𝐀", "mathematical bold A (outside the BMP)"), ("😀", "emoji (outside the BMP)"),
+  ("#quot;", "a named entity code"), ("#9829;", "a numbered entity code"),
+  ("\\N", "a line break written in capitals")]
 const fixedNow = 1767225600000.0   ## 2026-01-01T00:00:00Z, as in tools/difftest.nim
 
 func validUtf8(s: string): string =

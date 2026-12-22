@@ -11,6 +11,7 @@ import std/strutils
 import ../../errors
 import ../../js
 import ../../jsregex
+import ../../turns
 
 type
   Scanner* = proc (src: string, at: int, previous: int): int
@@ -64,6 +65,8 @@ proc prepare(types: seq[TokenType]): Table =
 var prepared: seq[(seq[TokenType], ref Table)]
   ## The tables made so far, for each list of token types (a lexer has a few lists, made once):
   ## making one tries every type at each of 128 characters, too much to do for every text.
+
+onThreadEnd: reset prepared
 
 proc preparedFor(types: seq[TokenType]): ref Table =
   ## `prepare(types)`, made the first time a list is seen. Lists are told apart by the token
