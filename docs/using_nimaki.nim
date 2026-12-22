@@ -2,10 +2,12 @@
 ## data, a PNG, threads, and a smaller program, for Nim and for Python. Kept up to date: the code
 ## runs when the page is built, and the build fails when an option of `RenderOptions` is not in the
 ## table.
-import std/[json, options, sequtils, strutils, tables]
+import std/[json, options, os, sequtils, strutils, tables]
 import nimib
 import blocks
+from theme import light
 import nimaki
+when defined(updatePng): import std/osproc
 
 nbInit
 nb.doc.filename = docsDir / "using" / "index.html"
@@ -159,24 +161,59 @@ In Python, `nimaki.parse(text).model` is the same JSON, as a dictionary.
 
 ## A PNG, or any program that is not a browser
 
-nimaki draws SVG. To make a PNG, give the SVG to a program that paints it, and draw it with
-`standalone`:
+nimaki draws SVG. To make a PNG, draw it with `standalone` and give the SVG to a program that
+paints it. The colours here are in the diagram itself, with Mermaid's own `style`:
+"""
 
+# The PNGs are kept in the repository, each with the SVG it was painted from, so that building the
+# pages needs no other program. After a change of the diagram or of the pin, build this page with
+# -d:updatePng (it needs rsvg-convert); tests/test_readme.nim does the same for the pie.
+const
+  source = """
+flowchart LR
+  A[Mermaid text] --> B{nimaki}
+  B --> C[SVG drawing]
+  C --> D[PNG]
+""" & "  style B fill:" & light.secondary & ",stroke:" & light.secondary & ",color:#fff\n" &
+      "  style D fill:" & light.primary & ",stroke:" & light.primary & ",color:#fff\n"
+  paint = "rsvg-convert --zoom 2 --background-color '" & light.paper & "' diagram.svg -o diagram.png"
+
+block:
+  let folder = docsDir / "assets" / "using"
+  let svg = render(source, RenderOptions(standalone: some(true))).svg
+  when defined(updatePng):
+    writeFile(folder / "diagram.svg", svg)
+    doAssert execCmdEx(paint, workingDir = folder).exitCode == 0
+  doAssert readFile(folder / "diagram.svg") == svg, "the PNG is of another drawing: build with -d:updatePng"
+
+nbText: """
 ```nim
 import nimaki
 import std/[options, osproc]
 
-writeFile "diagram.svg", render(text, RenderOptions(standalone: some(true))).svg
-discard execCmd("rsvg-convert --zoom 2 --background-color white diagram.svg -o diagram.png")
+let source = QUOTES
+SOURCEQUOTES
+writeFile "diagram.svg", render(source, RenderOptions(standalone: some(true))).svg
+discard execCmd("PAINT")
 ```
+""".multiReplace({"QUOTES": "\"\"\"", "SOURCE": source, "PAINT": paint})
+
+nbImage(url = "assets/using/diagram.png",
+        caption = "diagram.png, painted by rsvg-convert",
+        alt = "A flowchart as a PNG: Mermaid text, then nimaki in sea blue, then SVG drawing, then PNG in orange")
+
+nbText: """
+In Python, with CairoSVG. A pie has no `style`; its colours are in Mermaid's configuration, as
+`pie1`, `pie2` and so on:
 
 ```python
-import cairosvg, nimaki
+import cairosvg""" & readFile(repoDir / "README.md").split("```python\nimport cairosvg", 1)[1].split("```", 1)[0] & "```\n"
 
-svg = nimaki.render(text, standalone=True).svg
-cairosvg.svg2png(bytestring=svg.encode(), write_to="diagram.png", scale=2, background_color="white")
-```
+nbImage(url = "assets/readme/pets.png",
+        caption = "pets.png, painted by CairoSVG",
+        alt = "A pie chart as a PNG, titled Pets: dogs 82% in sea blue, cats 18% in orange")
 
+nbText: """
 Why the option? A drawing normally asks the page for its colours, with CSS variables
 ([Theming](../theming/)). Browsers understand that; many other programs do not, and paint
 everything black or nothing at all. With `standalone` the colours are written in the drawing. It

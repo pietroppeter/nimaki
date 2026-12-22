@@ -24,6 +24,7 @@ flowchart LR
   A[Mermaid text] --> B{nimaki}
   B --> C[SVG drawing]
   B --> D[diagram as data]
+  style B fill:#0F7F8E,stroke:#0F7F8E,color:#fff
 """
 writeFile "diagram.svg", render(text).svg
 ```
@@ -49,6 +50,22 @@ print(drawing.svg)
 ```
 
 In a notebook, `drawing` shows as a picture. The package needs no Nim and no Node. More in [`python/README.md`](python/README.md).
+
+For a PNG, ask for a `standalone` drawing and give it to a program such as
+[CairoSVG](https://cairosvg.org), here with two colours of our own:
+
+```python
+import cairosvg, nimaki
+
+svg = nimaki.render(
+    'pie title Pets\n  "Dogs" : 386\n  "Cats" : 85',
+    config={"themeVariables": {"pie1": "#0F7F8E", "pie2": "#E0542B"}},
+    standalone=True,
+).svg
+cairosvg.svg2png(bytestring=svg.encode(), write_to="pets.png", scale=2, background_color="#F6F3EC")
+```
+
+<img alt="A pie chart titled Pets, saved as a PNG: dogs 82% in sea blue, cats 18% in orange" src="docs/assets/readme/pets.png" width="341">
 
 ## What it does
 
