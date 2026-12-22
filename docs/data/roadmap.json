@@ -816,6 +816,17 @@
           "pr": "55"
         },
         {
+          "id": "article-3",
+          "kind": "article",
+          "title": "A domain in diagrams: the Nim ecosystem",
+          "what": "The third domain article, written for nimaki's announcement on the Nim forum: the language nimaki is written in, drawn with nimaki. Nim's history, how its compiler and Nimony's (Nim 3) turn source into a program, how memory is managed, where packages come from, and nimaki's own place among them (its import graph, read from src/ when the page is built). Every diagram drawn by nimaki and checked against Pele at build time.",
+          "done_when": "An article on the site whose every diagram is drawn by nimaki and identical to Pele's; its sources are linked and its numbers come from code or data files.",
+          "owner": "Write a Nim ecosystem article with diagrams",
+          "status": "started",
+          "post": "",
+          "pr": ""
+        },
+        {
           "id": "domain-articles",
           "kind": "article",
           "title": "Domain articles, every once in a while",
