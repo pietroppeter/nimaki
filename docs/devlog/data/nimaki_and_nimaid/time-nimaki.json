@@ -1,0 +1,8 @@
+{
+  "cases": 1095,
+  "rounds": 5,
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "ms": {
+    "render": 50.716
+  }
+}
