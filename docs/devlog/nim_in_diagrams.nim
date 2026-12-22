@@ -738,6 +738,42 @@ doAssert drawing.svg == peleSvg(text), "the drawing of the Nim section must be P
 nbSvg drawing.svg, "The SVG of render(text), in a light theme.", dlExample
 nbSvg drawing.svg, "The same bytes, in a dark theme.", dlExampleDark
 
+nbText: """
+## Colours inside a diagram
+
+The page decides the colours of a whole drawing; the Mermaid text can also pick out a few parts.
+`classDef` names a style, `class` gives it to nodes, `style` colours one node, and `linkStyle`
+one arrow (counted from 0, in the order the text writes them). Here the path from a Nim file to
+a running program, with Nim's own steps in gold, what comes out in teal, and the step Nim hands
+to another tool drawn dashed:
+"""
+
+let coloured = """flowchart LR
+    src[hello.nim] --> nim[nim c] --> c[C code] --> cc[C compiler] --> exe([a program])
+    nim --> js([JavaScript])
+    classDef nimStep fill:gold,stroke:darkgoldenrod,color:black
+    classDef output fill:teal,stroke:darkslategray,color:white
+    class src,nim nimStep
+    class exe,js output
+    style cc stroke-dasharray: 5 5
+    linkStyle 0,1 stroke:darkgoldenrod,stroke-width:3px
+"""
+show coloured, "Styles written in the Mermaid text, drawn by nimaki."
+
+nbText: """
+The colours written in the text stay as they are in a light page and a dark one; everything else
+still follows the page's `--pele-*` variables.
+
+## Diagrams you can edit
+
+nimaki also compiles to JavaScript, so the same drawing code can run in the reader's browser.
+The box below holds the text of the diagram above: change it (a label, a colour, a new arrow)
+and nimaki, running on this page, draws it again as you type. The [Playground](../../playground/)
+has one diagram of every type drawn this way, and room to try your own.
+"""
+
+nbPlayground coloured
+
 nbText: &"""
 
 ## What this changes for the port
