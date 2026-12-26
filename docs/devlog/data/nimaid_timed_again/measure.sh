@@ -6,6 +6,7 @@
 # file (build/nimaid/fonts, the same in both). Version 0.6.1 finds its dagre in dagre_nim/src;
 # 0.6.2 moved it into src/nimaid.
 set -e
+# Run with --steps to time only the steps at the end.
 here=docs/devlog/data/nimaid_timed_again
 before=docs/devlog/data/nimaki_and_nimaid
 old=bd5d7cbccae487b2bda3aed7a9095ba609718654   # Nimaid 0.6.1, 3 December 2026
@@ -13,6 +14,7 @@ new=50157099106f8bce987ec88ab545b43cb6045769   # Nimaid 0.6.2, 25 December 2026
 nd=build/nimaid
 [ -d $nd ] || git clone -q https://github.com/ghazalialshafi/nimaid $nd
 flags="-d:release --hints:off --warnings:off"
+if [ "$1" != "--steps" ]; then
 nim c $flags -d:side=nimaki -o:build/measure-nimaki $before/measure.nim
 git -C $nd checkout -q $old
 nim c $flags -d:side=nimaid --path:$nd/src --path:$nd/dagre_nim/src -o:build/measure-nimaid-0.6.1 $before/measure.nim
@@ -25,3 +27,29 @@ for side in nimaki nimaid-0.6.1 nimaid-0.6.2; do
 done
 if cmp -s $before/nimaid.json $here/nimaid-0.6.2.json; then same=yes; else same=no; fi
 echo "measure: 0.6.2 draws the same cases as 0.6.1: $same"
+fi
+
+# Where the time went: 0.6.2's speed-ups are one commit (f8bcc9a, "Performance improvements").
+# Its files are put one group at a time on top of 0.6.1, each group added to the ones before, and
+# each build is timed the same way (time-step-1.json ...). A group is a set of files that compile
+# together.
+fast=f8bcc9a
+set -- \
+  "purevg/ttf.nim" \
+  "purevg/fonts.nim textmetrics.nim" \
+  "svg.nim" \
+  "flowparser.nim preprocess.nim dagre/order.nim"
+files=""
+step=0
+for group in "$@"; do
+  step=$((step + 1))
+  files="$files $group"
+  wt=build/nimaid-step
+  git -C $nd worktree remove -f ../nimaid-step 2>/dev/null || true
+  git -C $nd worktree add -q -f --detach ../nimaid-step $old
+  for f in $files; do git -C $wt checkout -q $fast -- src/nimaid/$f; done
+  nim c $flags -d:side=nimaid --path:$wt/src --path:$wt/dagre_nim/src -o:build/measure-nimaid-step $before/measure.nim
+  build/measure-nimaid-step --time corpus/cases.json $before/nimaki.json $here/nimaid-0.6.2.json $here/time-step-$step.json
+  echo "measure: step $step,$files"
+done
+git -C $nd worktree remove -f ../nimaid-step
