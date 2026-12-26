@@ -1,0 +1,27 @@
+#!/bin/sh
+# Writes the data of the post *Nimaid 0.6.2, timed again*. Run from the root of nimaki, after
+# `sh tools/setup.sh`. It uses the measure.nim of the post *nimaki and Nimaid*, unchanged, and
+# times nimaki, Nimaid 0.6.1 and Nimaid 0.6.2 one after the other on the same machine.
+# Nimaid (MIT, Copyright (c) Ghazali) is cloned into build/nimaid. Both versions read the same font
+# file (build/nimaid/fonts, the same in both). Version 0.6.1 finds its dagre in dagre_nim/src;
+# 0.6.2 moved it into src/nimaid.
+set -e
+here=docs/devlog/data/nimaid_timed_again
+before=docs/devlog/data/nimaki_and_nimaid
+old=bd5d7cbccae487b2bda3aed7a9095ba609718654   # Nimaid 0.6.1, 3 December 2026
+new=50157099106f8bce987ec88ab545b43cb6045769   # Nimaid 0.6.2, 25 December 2026
+nd=build/nimaid
+[ -d $nd ] || git clone -q https://github.com/ghazalialshafi/nimaid $nd
+flags="-d:release --hints:off --warnings:off"
+nim c $flags -d:side=nimaki -o:build/measure-nimaki $before/measure.nim
+git -C $nd checkout -q $old
+nim c $flags -d:side=nimaid --path:$nd/src --path:$nd/dagre_nim/src -o:build/measure-nimaid-0.6.1 $before/measure.nim
+git -C $nd checkout -q $new
+nim c $flags -d:side=nimaid --path:$nd/src -o:build/measure-nimaid-0.6.2 $before/measure.nim
+# Which cases 0.6.2 draws; the timing below is on the cases both nimaki and 0.6.2 draw.
+build/measure-nimaid-0.6.2 --status corpus/cases.json $here/nimaid-0.6.2.json
+for side in nimaki nimaid-0.6.1 nimaid-0.6.2; do
+  build/measure-$side --time corpus/cases.json $before/nimaki.json $here/nimaid-0.6.2.json $here/time-$side.json
+done
+if cmp -s $before/nimaid.json $here/nimaid-0.6.2.json; then same=yes; else same=no; fi
+echo "measure: 0.6.2 draws the same cases as 0.6.1: $same"

@@ -225,6 +225,12 @@ block:
     optCssTheme()
   nbTable t
 
+nbNote """
+Nimaid 0.6.2 (25 December 2026) is a release of performance improvements. Timed again next to
+0.6.1 and nimaki on one machine, it is three to five times faster than 0.6.1: post
+[Nimaid 0.6.2, timed again](../nimaid-timed-again/). The table above keeps the numbers of 0.6.1.
+""", nkInfo, "Update, 26 December 2026"
+
 nbText: &"""
 The last row is the closest to what nimaki does, since nimaki also writes letters as text. Both
 ran on the same cloud machine ({tNk["cpu"].getStr}), on one core.
