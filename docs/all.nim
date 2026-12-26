@@ -83,4 +83,5 @@ import devlog/looking_back
 import devlog/a_wheel_for_python
 import devlog/nim_in_diagrams
 import devlog/nimaki_and_nimaid
+import devlog/nimaid_timed_again
 import devlog/an_adversarial_review

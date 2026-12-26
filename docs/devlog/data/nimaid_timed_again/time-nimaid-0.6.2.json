@@ -1,0 +1,10 @@
+{
+  "cases": 1095,
+  "rounds": 5,
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "ms": {
+    "public": 394.079,
+    "fontOnce": 215.146,
+    "fontOnceText": 171.922
+  }
+}

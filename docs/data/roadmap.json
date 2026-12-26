@@ -1079,10 +1079,12 @@
           "id": "nimaid-0-6-2",
           "kind": "research",
           "title": "Nimaid 0.6.2, timed again",
-          "what": "Nimaid 0.6.2 (25 December 2026) is a release of performance improvements, and its author asked on the Nim forum (forum.nim-lang.org/t/14345) for the benchmark of the post nimaki and Nimaid to be updated. Pietro asked on 26 December 2026 to rerun it. A short post times nimaki, Nimaid 0.6.1 and Nimaid 0.6.2 on one machine, with the same measure.nim, and the post nimaki and Nimaid links to it.",
+          "what": "Nimaid 0.6.2 (25 December 2026) is a release of performance improvements, and its author asked on the Nim forum (forum.nim-lang.org/t/14345) for the benchmark of the post nimaki and Nimaid to be updated. Pietro asked on 26 December 2026 to rerun it. A short post times nimaki, Nimaid 0.6.1 and Nimaid 0.6.2 on one machine, with the same measure.nim, and the post nimaki and Nimaid links to it. Done on 26 December 2026: 0.6.2 draws the same cases as 0.6.1, three to five times faster.",
           "done_when": "A devlog post gives the times of nimaki, Nimaid 0.6.1 and Nimaid 0.6.2 on the cases both draw, measured on one machine by a script, with its data.",
           "owner": "Rerun benchmark for forum reply",
-          "status": "started"
+          "status": "done",
+          "post": "nimaid-timed-again",
+          "pr": "142"
         }
       ]
     }
