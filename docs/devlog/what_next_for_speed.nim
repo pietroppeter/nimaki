@@ -327,7 +327,7 @@ nbCode:
 
 nbText: &"""
 The check is safe as long as the word does not itself start with a space, which the patch
-tests. Seven lines in `made` (`jsregex-spaced.diff`): the referee finds the same SVG on every
+tests. Five lines in `made` (`jsregex-spaced.diff`): the referee finds the same SVG on every
 case, `tests/test_jsregex.nim` passes ({counts["regexTests"]["regexes"].getInt} of Pele's regexes on {thousands(counts["regexTests"]["strings"].getInt)} strings, as in Node), and
 callgrind counts {pct(spacedInstr)} fewer instructions for the C build. The JavaScript build
 gains nothing from it: there V8 answers these *no*s quickly itself.
