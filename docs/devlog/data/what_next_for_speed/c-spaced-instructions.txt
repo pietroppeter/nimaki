@@ -1,0 +1,3 @@
+callgrind, bench --engines:c --rounds:1 (a cold pass and one round over the corpus)
+main     2,993,126,314 instructions
+spaced   2,843,483,636 instructions

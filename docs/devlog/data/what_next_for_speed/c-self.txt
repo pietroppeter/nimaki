@@ -1,0 +1,60 @@
+2,993,126,701 (100.0%)  PROGRAM TOTALS
+247,381,984 ( 8.27%) alloc.nim:system::rawAlloc(var<system::MemRegion>, int)
+161,815,670 ( 5.41%) alloc.nim:system::rawDealloc(var<system::MemRegion>, pointer)
+149,474,512 ( 4.99%) nfamatch2.nim:nfamatch2::nextState(var<ref<nfatype::PstatescolonObjectType_> >, var<ref<nfatype::PstatescolonObjectType_> >, var<nfatype::Capts3>, var<nfamatch2::Lookaround>, open
+ 64,392,817 ( 2.15%) nfafindall2.nim:nfafindall2::nextState(var<nfafindall2::RegexMatches2>, string, nfatype::Regex, int, int32, int32, set<nfatype::MatchFlag>)
+ 62,619,572 ( 2.09%) memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms
+ 61,988,546 ( 2.07%) strs_v2.nim:prepareAdd
+ 56,503,941 ( 1.89%) memmem.c:memmem
+ 50,645,146 ( 1.69%) strs_v2.nim:nimAsgnStrV2
+ 42,373,542 ( 1.42%) seqs_v2.nim:newSeqPayloadUninit
+ 38,682,795 ( 1.29%) seqs_v2.nim:prepareSeqAddUninit
+ 34,918,610 ( 1.17%) memset-vec-unaligned-erms.S:__memset_avx2_unaligned_erms
+ 29,597,949 ( 0.99%) unicode.nim:bench::utf16Len(string)
+ 29,506,706 ( 0.99%) nfamatch2.nim:nfamatch2::matchImpl(var<ref<nfatype::PstatescolonObjectType_> >, var<ref<nfatype::PstatescolonObjectType_> >, var<nfatype::Capts3>, var<int32>, openArray<char>, typ
+ 28,030,785 ( 0.94%) strs_v2.nim:rawNewString
+ 25,935,816 ( 0.87%) digitsutils.nim:digitsutils::addInt(var<string>, int64)
+ 25,465,749 ( 0.85%) hashes.nim:hashes::murmurHash(openArray<uInt8>)
+ 25,349,378 ( 0.85%) nfatype.nim:nfamatch2::nextState(var<ref<nfatype::PstatescolonObjectType_> >, var<ref<nfatype::PstatescolonObjectType_> >, var<nfatype::Capts3>, var<nfamatch2::Lookaround>, openAr
+ 23,341,372 ( 0.78%) strs_v2.nim:setLengthStrV2
+ 21,344,628 ( 0.71%) js.nim:js::codePointAt(string, int)
+ 20,753,192 ( 0.69%) common.nim:common::contains(SortedSeq<unicode::Rune>, unicode::Rune)
+ 20,245,342 ( 0.68%) seqs_v2.nim:prepareSeqAddUninit.constprop.0
+ 20,123,283 ( 0.67%) nodematch.nim:nodematch::matchSet(types::Node, unicode::Rune)
+ 18,963,852 ( 0.63%) builder.nim:builder::esc(string)
+ 18,427,245 ( 0.62%) builder.nim:builder::num(float)
+ 17,984,369 ( 0.60%) seqs_v2.nim:system::setLen(var<seq<int16> >, range09223372036854775807)
+ 17,459,154 ( 0.58%) strs_v2.nim:mnewString
+ 17,224,674 ( 0.58%) osalloc.nim:system::rawAlloc(var<system::MemRegion>, int)
+ 16,968,937 ( 0.57%) nodematch.nim:nfamatch2::nextState(var<ref<nfatype::PstatescolonObjectType_> >, var<ref<nfatype::PstatescolonObjectType_> >, var<nfatype::Capts3>, var<nfamatch2::Lookaround>, open
+ 16,932,036 ( 0.57%) bench.nim:bench::utf16Len(string)
+ 16,072,078 ( 0.54%) system.nim:newSeqPayloadUninit
+ 15,623,869 ( 0.52%) seqs_v2.nim:system::add(var<seq<int> >, sink<int>)
+ 15,184,848 ( 0.51%) system.nim:prepareSeqAddUninit
+ 15,146,127 ( 0.51%) js.nim:js::jsRound(float)
+ 14,858,562 ( 0.50%) strs_v2.nim:builder::esc(string)
+ 14,363,522 ( 0.48%) system.nim:common::contains(SortedSeq<unicode::Rune>, unicode::Rune)
+ 13,361,883 ( 0.45%) layered.nim:layered::position(ref<layered::GraphcolonObjectType_>, layered::LayeredOptions)
+ 13,191,216 ( 0.44%) jsregex.nim:jsregex::matchEnd(jsregex::JsRegExp, string, int)
+ 12,931,967 ( 0.43%) indices.nim:js::jsTrimStart(string)
+ 12,319,750 ( 0.41%) iterators_1.nim:system::setLen(var<seq<int16> >, range09223372036854775807)
+ 11,874,226 ( 0.40%) types.nim:types::eqdestroy_(seq<types::Node>)
+ 10,749,967 ( 0.36%) system.nim:system::eqdestroy_(seq<string>)
+ 10,740,213 ( 0.36%) js.nim:js::wellFormed(string)
+ 10,574,485 ( 0.35%) strs_v2.nim:appendString
+ 10,557,366 ( 0.35%) strutils.nim:nsuContinuesWith
+ 10,492,128 ( 0.35%) alloc.nim:system::realloc(var<system::MemRegion>, pointer, range09223372036854775807)
+ 10,386,069 ( 0.35%) nfatype.nim:nfafindall2::nextState(var<nfafindall2::RegexMatches2>, string, nfatype::Regex, int, int32, int32, set<nfatype::MatchFlag>)
+ 10,200,446 ( 0.34%) strutils.nim:nsuFindStr
+ 10,156,626 ( 0.34%) seqs_v2.nim:system::setLen(var<seq<nfatype::Pstate> >, range09223372036854775807)
+  9,865,356 ( 0.33%) types.nim:nfamatch2::nextState(var<ref<nfatype::PstatescolonObjectType_> >, var<ref<nfatype::PstatescolonObjectType_> >, var<nfatype::Capts3>, var<nfamatch2::Lookaround>, openArra
+  9,399,126 ( 0.31%) system.nim:nodematch::matchSet(types::Node, unicode::Rune)
+  9,330,624 ( 0.31%) iterators_1.nim:system::setLen(var<seq<nfatype::Pstate> >, range09223372036854775807)
+  9,066,968 ( 0.30%) indices.nim:js::jsTrimEnd(string)
+  9,022,479 ( 0.30%) system.nim:preprocess::preprocess(string, ref<seq<seq<tuple<int, int, int, int> > > >)
+  8,726,664 ( 0.29%) nfamatch2.nim:nfamatch2::matchImpl(openArray<char>, nfatype::Regex, var<nfatype::RegexMatch2>, int, set<nfatype::MatchFlag>)
+  8,365,605 ( 0.28%) parsejson.nim:parsejson::parseString(var<parsejson::JsonParser>)
+  8,350,026 ( 0.28%) tokens.nim:tokenize::match(int, int)
+  8,293,179 ( 0.28%) layered.nim:layered::layered(seq<ref<layered::LNodecolonObjectType_> >, seq<ref<layered::LEdgecolonObjectType_> >, layered::LayeredOptions)
+  7,761,320 ( 0.26%) arc.nim:nimNewObj
+  7,611,987 ( 0.25%) alloc.nim:deallocShared

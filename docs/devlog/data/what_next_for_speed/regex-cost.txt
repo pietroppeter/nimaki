@@ -1,0 +1,26 @@
+regex engine: 19.8% of render time; 239 patterns; per pass 20.4 ms of 103.3
+  1.11 ms    1974 calls    5.%  /^default\s?/
+  1.09 ms    3311 calls   11.%  /[\t ]*accTitle[\t ]*:(?:[^\n\r]*?(?=%%)|[^\n\r]*)/y
+  1.07 ms      83 calls   16.%  /^\s*%%(?!{)[^\n]+\n?/gm
+  1.04 ms    2873 calls   21.%  /[\t ]*accDescr(?:[\t ]*:([^\n\r]*?(?=%%)|[^\n\r]*)|\s*{([^}]*)})/y
+  0.95 ms    1381 calls   26.%  /\w([-\./\w]*[-\w])?/y
+  0.91 ms     469 calls   30.%  /(?:^| )statediagram-(?:state|cluster-alt|cluster|note)(?= |$)/g
+  0.81 ms    1814 calls   34.%  /^\s*(?:C4Context|C4Container|C4Component|C4Dynamic|C4Deployment)/
+  0.79 ms     273 calls   38.%  /direction/gi
+  0.64 ms    1867 calls   41.%  /[\t ]*accDescr\s*{/y
+  0.57 ms    1772 calls   44.%  /[\t ]*title(?:[\t ][^\n\r]*?(?=%%)|[\t ][^\n\r]*|(?![-./\w]*[-\w]))/y
+  0.52 ms    2277 calls   47.%  /\r?\n/y
+  0.49 ms    1232 calls   49.%  /^\s*(graph|flowchart)/
+  0.44 ms     687 calls   51.%  /"([^"\\]|\\.)*"|'([^'\\]|\\.)*'/y
+  0.41 ms    1623 calls   53.%  /[\w]([-\w]*\w)?/y
+  0.33 ms    1976 calls   55.%  /(?:\r?\n)+/y
+  0.32 ms     617 calls   56.%  /\s*(?:LR|RL|TB|BT|TD|BR)\b/y
+  0.29 ms     427 calls   58.%  /[\t ]*title(?:[\t ][^\n\r]*?(?=%%)|[\t ][^\n\r]*|)/y
+  0.25 ms     122 calls   59.%  /^default relationship relationship-\S+\s?/
+  0.23 ms     635 calls   60.%  /(?:\r?\n)*\s*\n/y
+  0.23 ms     162 calls   61.%  /}[^\S\n]*\n/g
+  0.23 ms     188 calls   62.%  /<(\w+)([^>]*)>/g
+  0.22 ms     213 calls   63.%  /(?!title\s|accTitle|accDescr)[A-Za-z](?:[A-Za-z0-9_()&]|-(?!>))*(?:[ \t]+[A-Za-z(](?:[A-Za-z0-9_()&]|-(?!>))*
+  0.22 ms     405 calls   65.%  /[A-Z_a-z][\w-]*/y
+  0.20 ms     618 calls   66.%  /[\t ]*title(?:[\t ][^\n\r]*?(?=%%)|[\t ][^\n\r]*|(?![-\w]*\w))/y
+  0.19 ms     435 calls   66.%  /\s*[xo<]?--+[-xo>]\s*/y

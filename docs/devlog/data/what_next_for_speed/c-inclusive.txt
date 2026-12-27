@@ -1,0 +1,60 @@
+2,993,126,701 (100.0%)  PROGRAM TOTALS
+2,993,126,701 (100.0%)  ???:0x000000000001f530
+2,992,641,612 (99.98%)  ???:(below main)
+2,992,641,600 (99.98%) libc-start.c:__libc_start_main@@GLIBC_2.34
+2,992,641,430 (99.98%) libc_start_call_main.h:(below main)
+2,992,639,559 (99.98%) system.nim:main
+2,973,623,984 (99.35%) system.nim:NimMainModule
+2,972,623,578 (99.31%) bench.nim:NimMainModule
+2,972,623,574 (99.31%) bench.nim:bench::main
+2,918,072,835 (97.49%) bench.nim:bench::timeC(OrderedTable<string, seq<string> >, int)
+2,868,791,360 (95.85%) core.nim:core::render(string, types::RenderOptions)
+2,846,149,483 (95.09%) core.nim:core::render(string, types::RenderOptions)
+2,842,338,389 (94.96%) core.nim:core::guarded(proc<types::RenderResult>)
+2,842,138,169 (94.96%) core.nim:render::colonanonymous_
+1,951,842,683 (65.21%) bench.nim:bench::cPass(seq<string>)
+1,467,477,801 (49.03%) core.nim:core::renderParsed(core::Parsed, types::RenderOptions)
+1,462,110,406 (48.85%) core.nim:core::guarded(proc<types::RenderResult>)'2
+1,461,952,708 (48.84%) core.nim:renderParsed::colonanonymous_
+1,454,660,551 (48.60%) core.nim:core::tagErrors(detect::Detected, proc<types::Rendered>)
+1,454,427,826 (48.59%) core.nim:colonanonymous_::colonanonymous_
+1,439,365,783 (48.09%) palette.nim:palette::withPalette(palette::Palette, proc<types::Rendered>)
+1,439,224,438 (48.08%) palette.nim:palette::withPalette(palette::Palette, proc<types::Rendered>)
+1,435,315,759 (47.95%) core.nim:colonanonymous_::colonanonymous__OOZsrcZnimakiZcore_u2715_
+1,434,919,024 (47.94%) core.nim:colonanonymous_::colonanonymous__OOZsrcZnimakiZcore_u2715_
+1,433,452,042 (47.89%) math.nim:math::withMath(proc<ref<math::MathMarkupcolonObjectType_>, string, float>, proc<types::Rendered>)
+1,432,991,362 (47.88%) math.nim:math::withMath(proc<ref<math::MathMarkupcolonObjectType_>, string, float>, proc<types::Rendered>)
+1,432,734,847 (47.87%) core.nim:colonanonymous_::colonanonymous__OOZsrcZnimakiZcore_u2717_
+1,432,598,737 (47.86%) core.nim:colonanonymous_::colonanonymous__OOZsrcZnimakiZcore_u2717_
+1,431,185,287 (47.82%) icons.nim:icons::withIcons(proc<string, string>, proc<types::Rendered>)
+1,430,352,922 (47.79%) icons.nim:icons::withIcons(proc<string, string>, proc<types::Rendered>)
+1,430,211,577 (47.78%) core.nim:colonanonymous_::colonanonymous__OOZsrcZnimakiZcore_u2719_
+1,430,190,637 (47.78%) core.nim:colonanonymous_::colonanonymous__OOZsrcZnimakiZcore_u2719_
+1,338,830,991 (44.73%) core.nim:core::parseSource(string, int, int, ref<yaml::YamlValueObj>)
+1,075,991,788 (35.95%) core.nim:core::tagErrors(detect::Detected, proc<ref<system::RootObj> >)
+1,073,772,284 (35.87%) core.nim:parseSource::colonanonymous_
+1,071,904,208 (35.81%) errors.nim:errors::locatingIn(string, proc<tuple<string, int>, int>, proc<ref<system::RootObj> >)
+1,070,333,834 (35.76%) errors.nim:errors::locatingIn(string, proc<tuple<string, int>, int>, proc<ref<system::RootObj> >)
+1,068,900,600 (35.71%) core.nim:colonanonymous_::colonanonymous__OOZsrcZnimakiZcore_u2082_
+1,068,900,600 (35.71%) core.nim:colonanonymous_::colonanonymous__OOZsrcZnimakiZcore_u2082_
+  596,980,434 (19.95%) fit_width.nim:fit_width::tighten(types::RenderOptions, proc<types::Rendered, bool>)
+  596,740,236 (19.94%) fit_width.nim:fit_width::tighten(types::RenderOptions, proc<types::Rendered, bool>)
+  523,218,642 (17.48%) nfamatch2.nim:nfamatch2::matchImpl(openArray<char>, nfatype::Regex, var<nfatype::RegexMatch2>, int, set<nfatype::MatchFlag>)
+  400,790,388 (13.39%) jsregex.nim:jsregex::matchEnd(jsregex::JsRegExp, string, int)
+  398,961,759 (13.33%) tokens.nim:tokens::tokenize(string, seq<ref<tokens::TokenTypecolonObjectType_> >, string)
+  384,127,650 (12.83%) tokens.nim:tokens::tokenize(string, seq<ref<tokens::TokenTypecolonObjectType_> >, string)
+  368,658,279 (12.32%) tokens.nim:tokenize::match(int, int)
+  357,478,066 (11.94%) nfamatch2.nim:nfamatch2::matchImpl(openArray<char>, nfatype::Regex, var<nfatype::RegexMatch2>, int, set<nfatype::MatchFlag>)
+  337,245,427 (11.27%) nfamatch2.nim:nfamatch2::matchImpl(var<ref<nfatype::PstatescolonObjectType_> >, var<ref<nfatype::PstatescolonObjectType_> >, var<nfatype::Capts3>, var<int32>, openArray<char>, t
+  314,179,750 (10.50%) fit_width.nim:fit_width::turnToFit(types::RenderOptions, proc<types::Rendered, bool>)
+  314,078,050 (10.49%) fit_width.nim:fit_width::turnToFit(types::RenderOptions, proc<types::Rendered, bool>)
+  303,590,942 (10.14%) nfamatch2.nim:nfamatch2::nextState(var<ref<nfatype::PstatescolonObjectType_> >, var<ref<nfatype::PstatescolonObjectType_> >, var<nfatype::Capts3>, var<nfamatch2::Lookaround>, op
+  278,842,123 ( 9.32%) render.nim:render::renderFlowchart(ref<db::FlowDbcolonObjectType_>, ref<yaml::YamlValueObj>, types::RenderOptions, ref<render::FlowVariantcolonObjectType_>)
+  278,275,187 ( 9.30%) render.nim:render::renderFlowchart(ref<db::FlowDbcolonObjectType_>, ref<yaml::YamlValueObj>, types::RenderOptions, ref<render::FlowVariantcolonObjectType_>)
+  277,452,517 ( 9.27%) render.nim:colonanonymous_::colonanonymous_(bool)
+  277,448,341 ( 9.27%) render.nim:colonanonymous_::colonanonymous_(bool)
+  277,431,637 ( 9.27%) render.nim:render::draw(ref<db::FlowDbcolonObjectType_>, ref<yaml::YamlValueObj>, types::RenderOptions, ref<render::FlowVariantcolonObjectType_>, bool, bool)
+  273,320,792 ( 9.13%) alloc.nim:system::rawAlloc(var<system::MemRegion>, int)
+  249,408,790 ( 8.33%) index.nim:index::colonanonymous__OOZsrcZnimakiZdiagramsZflowchartZindex_u29_(ref<system::RootObj>, ref<yaml::YamlValueObj>, types::RenderOptions)
+  249,401,776 ( 8.33%) index.nim:index::colonanonymous__OOZsrcZnimakiZdiagramsZflowchartZindex_u29_(ref<system::RootObj>, ref<yaml::YamlValueObj>, types::RenderOptions)
+  215,055,319 ( 7.18%) root.nim:root::svgDocument(string, float, float, float, types::RenderOptions, root::Accessible, string)

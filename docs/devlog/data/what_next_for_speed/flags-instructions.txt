@@ -1,0 +1,6 @@
+callgrind, bench --engines:c --rounds:1 (a cold pass and one round over the corpus), machine instructions
+release 2993126314
+lto 2670667305
+clanglto 2403246744
+arc 2959994531
+malloc 3765569777

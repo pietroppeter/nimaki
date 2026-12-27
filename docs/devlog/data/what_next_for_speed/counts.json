@@ -1,0 +1,9 @@
+{
+  "about": "Counts read by hand from the builds of 27 Dec 2026 (measure.sh says how): nimCopy calls in nimaki.js (grep -c 'nimCopy(' on the unminified file), copy callers in the JavaScript profile, gzip -9 sizes, the referee's cases, the regex tests.",
+  "nimCopySites": {"main": 5669, "patched": 4390},
+  "copyCallers": 410,
+  "copyCallers80": 108,
+  "gzipBytes": {"wasm": 1561566, "js": 700352},
+  "refereeCases": 2234,
+  "regexTests": {"regexes": 353, "strings": 7839}
+}

@@ -1,0 +1,12 @@
+release 84.9 139.4
+spaced 110.7 122.2
+release 92.1 129.0
+spaced 86.8 115.5
+release 89.8 97.9
+spaced 122.1 107.3
+release 110.3 122.8
+spaced 85.9 101.9
+release 89.3 132.1
+spaced 88.2 122.8
+release 87.8 123.4
+spaced 90.2 112.3

@@ -1,0 +1,170 @@
+{
+ "node": "v22.24.0",
+ "rounds": 8,
+ "totalMs": 9772.325,
+ "functions": [
+  {
+   "name": "nimCopyAux",
+   "ms": 1325.62
+  },
+  {
+   "name": "nimCopy",
+   "ms": 808.339
+  },
+  {
+   "name": "toJSStr",
+   "ms": 559.409
+  },
+  {
+   "name": "(garbage collector)",
+   "ms": 532.88
+  },
+  {
+   "name": "svg/builder.num",
+   "ms": 171.372
+  },
+  {
+   "name": "nsuInitNewSkipTable",
+   "ms": 139.923
+  },
+  {
+   "name": "layout/layered.layered",
+   "ms": 134.424
+  },
+  {
+   "name": "Script",
+   "ms": 127.635
+  },
+  {
+   "name": "jsapi.resultOf",
+   "ms": 116.874
+  },
+  {
+   "name": "flowchart/render.draw",
+   "ms": 100.075
+  },
+  {
+   "name": "svg/root.svgDocument",
+   "ms": 99.492
+  },
+  {
+   "name": "svg/root.usedNames",
+   "ms": 86.349
+  },
+  {
+   "name": "nimakiRxExec",
+   "ms": 83.838
+  },
+  {
+   "name": "core.:anonymous",
+   "ms": 74.514
+  },
+  {
+   "name": "(anonymous)",
+   "ms": 70.938
+  }
+ ],
+ "helpers": {
+  "copies": {
+   "functions": [
+    "nimCopy",
+    "nimCopyAux"
+   ],
+   "ms": 2133.959,
+   "by": [
+    {
+     "name": "flowchart/render.draw",
+     "ms": 90.23
+    },
+    {
+     "name": "text/label.layoutLabel",
+     "ms": 87.973
+    },
+    {
+     "name": "strbasics...",
+     "ms": 81.638
+    },
+    {
+     "name": "text/measurer.metricsWidth",
+     "ms": 59.768
+    },
+    {
+     "name": "core.render",
+     "ms": 56.44
+    },
+    {
+     "name": "core.renderParsed",
+     "ms": 53.747
+    },
+    {
+     "name": "core.:anonymous",
+     "ms": 50.535
+    },
+    {
+     "name": "agentflow/render.draw",
+     "ms": 47.454
+    }
+   ]
+  },
+  "skipTable": {
+   "functions": [
+    "nsuInitNewSkipTable"
+   ],
+   "ms": 139.923,
+   "by": [
+    {
+     "name": "nsuFindStr",
+     "ms": 118.295
+    },
+    {
+     "name": "nsuReplaceStr",
+     "ms": 20.44
+    },
+    {
+     "name": "flowchart/lexer.tokenize",
+     "ms": 1.188
+    }
+   ]
+  },
+  "toJSStr": {
+   "functions": [
+    "toJSStr"
+   ],
+   "ms": 559.409,
+   "by": [
+    {
+     "name": "jsapi.resultOf",
+     "ms": 513.188
+    },
+    {
+     "name": "js.toJsString",
+     "ms": 17.491
+    },
+    {
+     "name": "svg/shapes.sizeOf",
+     "ms": 4.729
+    },
+    {
+     "name": "svg/shapes.drawOf",
+     "ms": 4.559
+    },
+    {
+     "name": "sequence/db.applyOne",
+     "ms": 4.527
+    },
+    {
+     "name": "gantt/axis.directive",
+     "ms": 3.551
+    },
+    {
+     "name": "state/render.kindOf",
+     "ms": 2.26
+    },
+    {
+     "name": "system.parseFloatNative",
+     "ms": 2.214
+    }
+   ]
+  }
+ }
+}
