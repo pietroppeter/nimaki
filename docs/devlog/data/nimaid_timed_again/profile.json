@@ -1,0 +1,10 @@
+{
+  "alloc": 8.47,
+  "dealloc": 5.62,
+  "copyString": 3.63,
+  "substr": 2.58,
+  "hashString": 3.29,
+  "dagre": 43.22,
+  "svg": 20.63,
+  "theme": 4.77
+}

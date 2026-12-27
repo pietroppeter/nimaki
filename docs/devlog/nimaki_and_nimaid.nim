@@ -231,6 +231,14 @@ Nimaid 0.6.2 (25 December 2026) is a release of performance improvements. Timed 
 [Nimaid 0.6.2, timed again](../nimaid-timed-again/). The table above keeps the numbers of 0.6.1.
 """, nkInfo, "Update, 26 December 2026"
 
+nbNote """
+The times of Nimaid above were measured with Nimaid built with nimaki's `nim.cfg`, which
+changes the hash functions of Nim's tables (decision 0017), because `measure.nim` sits inside
+nimaki's repository. Nimaid is slower with them, mostly when the font is loaded once. The post
+[Nimaid 0.6.2, timed again](../nimaid-timed-again/) builds Nimaid with Nim's own settings and
+has the corrected times; the table above is left as it was measured.
+""", nkWarning, "Correction, 27 December 2026"
+
 nbText: &"""
 The last row is the closest to what nimaki does, since nimaki also writes letters as text. Both
 ran on the same cloud machine ({tNk["cpu"].getStr}), on one core.

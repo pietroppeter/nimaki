@@ -1,0 +1,24 @@
+diff --git a/src/nimaid/theme.nim b/src/nimaid/theme.nim
+index 3436d53..c476a6f 100644
+--- a/src/nimaid/theme.nim
++++ b/src/nimaid/theme.nim
+@@ -104,9 +104,19 @@ proc presetColor(p: Table[string, array[4, int]], key: string, fallback: Color):
+ 
+ const themeNames* = ["default", "dark", "forest", "neutral", "base"]
+ 
++var builtThemes: Table[string, FlowTheme]   # each preset is built once
++
++proc buildTheme(key: string): FlowTheme
++
+ proc themeByName*(name: string): FlowTheme =
+   ## Exact values evaluated from mermaid's theme-*.js (default, dark, forest, neutral, base).
+   let key = if name.toLowerAscii in themeNames: name.toLowerAscii else: "default"
++  builtThemes.withValue(key, hit):
++    return hit[]
++  result = buildTheme(key)
++  builtThemes[key] = result
++
++proc buildTheme(key: string): FlowTheme =
+   let p = themePresets[key]
+   let white = rgba(255, 255, 255)
+   let c = proc(k: string, fb: Color): Color = presetColor(p, k, fb)

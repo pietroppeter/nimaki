@@ -1,0 +1,28 @@
+{"runs": [{
+  "cases": 1095,
+  "rounds": 5,
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "ms": {
+    "public": 168.646,
+    "fontOnce": 179.826,
+    "fontOnceText": 132.391
+  }
+},{
+  "cases": 1095,
+  "rounds": 5,
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "ms": {
+    "public": 136.98,
+    "fontOnce": 132.644,
+    "fontOnceText": 133.858
+  }
+},{
+  "cases": 1095,
+  "rounds": 5,
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "ms": {
+    "public": 171.742,
+    "fontOnce": 167.702,
+    "fontOnceText": 126.08
+  }
+}], "instructions": {"public": 1822954473,"shapes": 1819789953,"text": 1404861058}}
