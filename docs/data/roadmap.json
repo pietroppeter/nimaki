@@ -1085,6 +1085,17 @@
           "status": "done",
           "post": "nimaid-timed-again",
           "pr": "142"
+        },
+        {
+          "id": "perf-next",
+          "kind": "research",
+          "title": "What next for speed",
+          "what": "Pietro asked on 27 December 2026 what nimaki could do next for speed. A post profiles current main in its C and JavaScript builds (and WebAssembly), ranks where the time goes, and tries the most promising candidates as early tests, with the numbers of each.",
+          "done_when": "A devlog post gives a fresh profile of main for the C and JavaScript builds, and the measured effect of a few candidate speed-ups, with a ranked list of what to do next.",
+          "owner": "Write post on next nimaki speed-ups",
+          "status": "started",
+          "post": "",
+          "pr": ""
         }
       ]
     }
