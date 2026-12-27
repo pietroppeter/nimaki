@@ -1,0 +1,31 @@
+diff --git a/src/nimaid/textmetrics.nim b/src/nimaid/textmetrics.nim
+index 596befc..ef61e97 100644
+--- a/src/nimaid/textmetrics.nim
++++ b/src/nimaid/textmetrics.nim
+@@ -1,6 +1,6 @@
+ ## PureVG-backed text measurement and label drawing, with colour-emoji runs.
+ ## Fonts are registered by file name (without extension).
+-import std/[os, strutils]
++import std/[os, strutils, times]
+ import gfx, label, theme
+ import private/labelpictures
+ import purevg/[core, fonts, painttypes]
+@@ -51,10 +51,17 @@ proc installMeasurer() =
+     for l in lines: w = max(w, lineWidth(l, float(fontSize)))
+     (float32(w), float32(float(fontSize) * 1.5 * float(max(1, lines.len)))))
+ 
++var loadedFontPath, loadedFontStamp: string
++
+ proc initTextMetrics*(fontPath: string): bool =
+   ## Loads a TTF through PureVG and routes label measurement through it.
+   if not fileExists(fontPath): return false
+-  if pvg_font_load(fontPath.cstring) != PVG_RESULT_SUCCESS: return false
++  # The same file as the last call: keep the font, and with it the outlines and widths it cached.
++  let stamp = $getLastModificationTime(fontPath).toUnix & ":" & $getFileSize(fontPath)
++  if fontPath != loadedFontPath or stamp != loadedFontStamp:
++    if pvg_font_load(fontPath.cstring) != PVG_RESULT_SUCCESS: return false
++    loadedFontPath = fontPath
++    loadedFontStamp = stamp
+   loadedFontName = splitFile(fontPath).name
+   installMeasurer()
+   true

@@ -3,8 +3,8 @@
   "rounds": 5,
   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
   "ms": {
-    "public": 534.164,
-    "fontOnce": 273.648,
-    "fontOnceText": 229.263
+    "public": 948.687,
+    "fontOnce": 774.896,
+    "fontOnceText": 318.268
   }
 }
