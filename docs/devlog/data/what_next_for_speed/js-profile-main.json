@@ -1,0 +1,170 @@
+{
+ "node": "v22.24.0",
+ "rounds": 8,
+ "totalMs": 9250.97,
+ "functions": [
+  {
+   "name": "nimCopyAux",
+   "ms": 1594.431
+  },
+  {
+   "name": "nimCopy",
+   "ms": 961.16
+  },
+  {
+   "name": "toJSStr",
+   "ms": 493.56
+  },
+  {
+   "name": "(garbage collector)",
+   "ms": 445.546
+  },
+  {
+   "name": "svg/builder.num",
+   "ms": 133.914
+  },
+  {
+   "name": "Script",
+   "ms": 128.439
+  },
+  {
+   "name": "layout/layered.layered",
+   "ms": 127.432
+  },
+  {
+   "name": "nsuInitNewSkipTable",
+   "ms": 125.764
+  },
+  {
+   "name": "jsapi.resultOf",
+   "ms": 107.964
+  },
+  {
+   "name": "svg/root.svgDocument",
+   "ms": 101.661
+  },
+  {
+   "name": "svg/root.usedNames",
+   "ms": 82.552
+  },
+  {
+   "name": "core.:anonymous",
+   "ms": 79.503
+  },
+  {
+   "name": "nimakiRxExec",
+   "ms": 73
+  },
+  {
+   "name": "flowchart/render.draw",
+   "ms": 72.289
+  },
+  {
+   "name": "digitsutils.addInt",
+   "ms": 61.344
+  }
+ ],
+ "helpers": {
+  "copies": {
+   "functions": [
+    "nimCopy",
+    "nimCopyAux"
+   ],
+   "ms": 2555.591,
+   "by": [
+    {
+     "name": "layout/compound.compoundLayout",
+     "ms": 153.214
+    },
+    {
+     "name": "flowchart/graph.buildFlowGraph",
+     "ms": 106.912
+    },
+    {
+     "name": "state/graph.buildStateGraph",
+     "ms": 73.673
+    },
+    {
+     "name": "strbasics...",
+     "ms": 70.897
+    },
+    {
+     "name": "flowchart/render.draw",
+     "ms": 67.559
+    },
+    {
+     "name": "usecase/db.resolveUsecase",
+     "ms": 62.347
+    },
+    {
+     "name": "sequence/render.draw",
+     "ms": 59.186
+    },
+    {
+     "name": "text/label.layoutLabel",
+     "ms": 57.648
+    }
+   ]
+  },
+  "skipTable": {
+   "functions": [
+    "nsuInitNewSkipTable"
+   ],
+   "ms": 125.764,
+   "by": [
+    {
+     "name": "nsuFindStr",
+     "ms": 108.523
+    },
+    {
+     "name": "nsuReplaceStr",
+     "ms": 16.163
+    },
+    {
+     "name": "preprocess.matchFrontMatter",
+     "ms": 1.078
+    }
+   ]
+  },
+  "toJSStr": {
+   "functions": [
+    "toJSStr"
+   ],
+   "ms": 493.56,
+   "by": [
+    {
+     "name": "jsapi.resultOf",
+     "ms": 455.827
+    },
+    {
+     "name": "js.toJsString",
+     "ms": 13.325
+    },
+    {
+     "name": "jsapi.peleErrorObject",
+     "ms": 5.648
+    },
+    {
+     "name": "flowchart/graph.arrows",
+     "ms": 4.405
+    },
+    {
+     "name": "svg/shapes.sizeOf",
+     "ms": 2.304
+    },
+    {
+     "name": "sequence/db.applyOne",
+     "ms": 2.231
+    },
+    {
+     "name": "svg/shapes.drawOf",
+     "ms": 2.17
+    },
+    {
+     "name": "gantt/dates.:anonymous",
+     "ms": 1.129
+    }
+   ]
+  }
+ }
+}

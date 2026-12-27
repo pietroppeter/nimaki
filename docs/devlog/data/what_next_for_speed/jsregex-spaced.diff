@@ -1,0 +1,16 @@
+diff --git a/src/nimaki/jsregex.nim b/src/nimaki/jsregex.nim
+index ae00879..192a678 100644
+--- a/src/nimaki/jsregex.nim
++++ b/src/nimaki/jsregex.nim
+@@ -724,6 +724,11 @@ func made(pattern, flags, translated: string, slot: int): JsRegExp =
+            translated: translated, run: run, runKind: runKind, words: words, slot: slot)
+   if result.atStart and pattern.startsWith("^\\s*"):
+     result.spaced = literalPrefix(pattern[4 .. ^1], flags)
++  elif result.atStart and pattern.startsWith("^"):
++    result.spaced = literalPrefix(pattern[1 .. ^1], flags)
++  elif result.sticky and pattern.startsWith("[\\t ]*"):
++    result.spaced = literalPrefix(pattern[6 .. ^1], flags)
++  if result.spaced.len > 0 and result.spaced[0] == ' ': result.spaced = ""
+   (result.firstKnown, result.first) = firstBytes(translated)
+ 
+ proc dynamicSlot(pattern, flags: string): JsRegExp =

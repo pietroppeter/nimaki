@@ -1090,12 +1090,12 @@
           "id": "perf-next",
           "kind": "research",
           "title": "What next for speed",
-          "what": "Pietro asked on 27 December 2026 what nimaki could do next for speed. A post profiles current main in its C and JavaScript builds (and WebAssembly), ranks where the time goes, and tries the most promising candidates as early tests, with the numbers of each.",
+          "what": "Pietro asked on 27 December 2026 what nimaki could do next for speed. A post profiles current main in its C and JavaScript builds (and WebAssembly), ranks where the time goes, and tries the most promising candidates as early tests, with the numbers of each. Done on 27 December 2026: five early tests (clang with LTO, a word checked before the regex engine, a narrower copy rule in nim js, TextDecoder, WebAssembly) and a ranked list; nothing merged into src/.",
           "done_when": "A devlog post gives a fresh profile of main for the C and JavaScript builds, and the measured effect of a few candidate speed-ups, with a ranked list of what to do next.",
           "owner": "Write post on next nimaki speed-ups",
-          "status": "started",
-          "post": "",
-          "pr": ""
+          "status": "done",
+          "post": "what-next-for-speed",
+          "pr": "146"
         }
       ]
     }

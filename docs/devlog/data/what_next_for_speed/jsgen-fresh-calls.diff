@@ -1,0 +1,19 @@
+--- nim-2.2.4/compiler/jsgen.nim
++++ nim-2.2.4/compiler/jsgen.nim (experiment: a call's result is not copied again)
+@@ proc genAsgnAux(p: PProc, x, y: PNode, noCopyNeeded: bool) =
+   case xtyp
+   of etySeq:
+-    if x.typ.kind in {tyVar, tyLent} or (needsNoCopy(p, y) and needsNoCopy(p, x)) or noCopyNeeded:
++    if x.typ.kind in {tyVar, tyLent} or (needsNoCopy(p, y) and needsNoCopy(p, x)) or noCopyNeeded or
++       (y.kind in {nkCall, nkCommand, nkCallStrLit} and y.typ.kind notin {tyVar, tyLent}):
+       lineF(p, "$1 = $2;$n", [a.rdLoc, b.rdLoc])
+     else:
+       useMagic(p, "nimCopy")
+@@
+   of etyObject:
+-    if x.typ.kind in {tyVar, tyLent, tyOpenArray, tyVarargs} or (needsNoCopy(p, y) and needsNoCopy(p, x)) or noCopyNeeded:
++    if x.typ.kind in {tyVar, tyLent, tyOpenArray, tyVarargs} or (needsNoCopy(p, y) and needsNoCopy(p, x)) or noCopyNeeded or
++       (y.kind in {nkCall, nkCommand, nkCallStrLit} and y.typ.kind notin {tyVar, tyLent}):
+       lineF(p, "$1 = $2;$n", [a.rdLoc, b.rdLoc])
+     else:
+       useMagic(p, "nimCopy")

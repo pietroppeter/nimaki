@@ -1,0 +1,2 @@
+malloc: bench: 2118 cases of 33 types, fastest of 10 rounds (ms): c 117.9 warm, 157.1 cold;
+malloc: bench: 2118 cases of 33 types, fastest of 10 rounds (ms): c 124.0 warm, 170.7 cold;

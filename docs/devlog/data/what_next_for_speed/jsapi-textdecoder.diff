@@ -1,0 +1,15 @@
+--- src/nimaki/jsapi.nim
++++ src/nimaki/jsapi.nim (experiment: TextDecoder for the drawing handed to JavaScript)
+@@
++proc utf8Decode(s: string): cstring {.importjs: "(new TextDecoder()).decode(Uint8Array.from(#))".}
++
++proc fastJs(s: string): cstring =
++  ## experiment: TextDecoder for text without a lone surrogate's three bytes
++  if '\xED' in s: toJsString(s) else: utf8Decode(s)
++
+ proc resultOf*(r: RenderResult): JsObject =
+   result = newJsObject()
+   result["type"] = cstring(r.diagramType)
+   result["mermaidType"] = cstring(r.mermaidType)
+-  result["svg"] = cstring(r.svg)
++  result["svg"] = fastJs(r.svg)
