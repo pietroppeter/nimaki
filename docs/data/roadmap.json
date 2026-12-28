@@ -1101,12 +1101,12 @@
           "id": "js-only-hashes",
           "kind": "tooling",
           "title": "Fast hashes for the JavaScript build only",
-          "what": "Pietro asked on 28 December 2026 (review of the post Nimaid 0.6.2, timed again) that the hash defines of nim.cfg (decision 0017) apply only to the JavaScript build, and whether they reach projects that use nimaki. config.nims sets them when the command builds JavaScript; the C build keeps Nim's default hashes.",
+          "what": "Pietro asked on 28 December 2026 (review of the post Nimaid 0.6.2, timed again) that the hash defines of nim.cfg (decision 0017) apply only to the JavaScript build, and whether they reach projects that use nimaki. config.nims sets them when the command builds JavaScript; the C build keeps Nim's default hashes. Done on 28 December 2026: the C build is as fast with Nim's default hashes, and every case is identical in both builds (decision 0027).",
           "done_when": "C and JavaScript builds identical to Pele on the corpus; the C build timed before and after; a decision record superseding 0017; a devlog post; the question answered in the post that raised it.",
           "owner": "Explain nimaki's hash settings in Nimaid post",
-          "status": "started",
-          "post": "",
-          "pr": ""
+          "status": "done",
+          "post": "js-only-hashes",
+          "pr": "150"
         }
       ]
     }

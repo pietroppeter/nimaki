@@ -261,6 +261,20 @@ nim c -d:release -d:nimakiTypes=flowchart,sequence,pie program.nim
 ```
 
 A diagram of another kind then gives an `unsupported-diagram` error.
+
+## A faster JavaScript build
+
+Built with `nim js`, a program hashes the keys of Nim's tables with functions made for 64-bit
+processors, which JavaScript runs slowly. Two switches pick hashes that JavaScript runs well:
+
+```sh
+nim js -d:danger -d:nimStringHash2 -d:nimIntHash1 program.nim
+```
+
+They change nothing in the drawings, and they apply to the whole program, so give them only to
+the JavaScript build: the C build is as fast without them. nimaki's own JavaScript files, those of
+its releases, are built with them
+([decision 0027](../decisions/#0027-fast-hashes-for-the-javascript-build-only)).
 """
 
 nbNote """

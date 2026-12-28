@@ -1,6 +1,6 @@
 ---
 title: One fast hash for both builds
-status: accepted
+status: superseded by 0027
 date: 2026-11-14
 ---
 
