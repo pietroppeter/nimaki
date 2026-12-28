@@ -729,7 +729,7 @@ type StrKey* = distinct string
   ## A string as the key of a `Table` or a `HashSet` that is looked up very often. In nim js a
   ## string key copies itself to hash, and the hash emulates 32-bit multiplications by hand; the
   ## hash of a `StrKey` reads the bytes in place with `Math.imul`. It is the same number as
-  ## `hash(string)` (murmur, decision 0017), so a table keeps the same order in both builds.
+  ## `hash(string)` of the JavaScript build (murmur, decision 0027); in C it is `hash(string)`.
 
 when defined(js):
   {.emit: """

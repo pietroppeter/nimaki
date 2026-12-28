@@ -92,6 +92,24 @@ of this post was measured again that way. It was found while trying the ideas of
 nimaki's hash functions explain.
 """, nkWarning, "Correction, 27 December 2026"
 
+nbNote """
+**Pietro's question** (review of this post, 27 December 2026): what is this about the hash
+functions? And does nimaki change the settings of other projects that use it, such as narry?
+
+**The answer.** A table (a dictionary) finds a key by turning it into a number, its *hash*, which
+says where in the table to look; the function that does it is the hash function. Nim has two for
+strings and two for integers, chosen when a program is compiled. Its default ones multiply 64-bit
+numbers, which JavaScript does slowly, so in November nimaki's `nim.cfg` chose the others, which
+JavaScript runs well. It could not choose them for JavaScript only, so the C build got them too,
+and so did any program compiled inside nimaki's folder, such as this post's `measure.nim`.
+
+A project that uses nimaki, narry included, never got them: Nim reads the settings files of the
+program's own folder and the folders above it, not those of the libraries it imports. Since 28
+December the switches apply to nimaki's JavaScript build only, as Pietro asked, and the C build
+is as fast with Nim's own hashes. The post [Fast hashes for JavaScript only](../js-only-hashes/)
+tells it, with the numbers.
+""", nkInfo, "From the review, 28 December 2026"
+
 nbText: &"""
 ## How it was measured
 

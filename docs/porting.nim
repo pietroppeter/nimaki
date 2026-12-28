@@ -191,14 +191,14 @@ instead. `x = move y` still copies into an existing `x`, and `pop` copies what i
 of long lists holds `ref object`s (`Statements` in `diagrams/block/parser.nim`). A list rebuilt
 at each mention of a state, `a = a & b`, is `a.add b`, and the fields of a value about to be
 dropped are handed over with `moveField` of `js.nim`. Hashing was slow too: Nim's default hashes
-multiply 64-bit integers, which JavaScript does by hand, so `nim.cfg` picks murmur for strings and
-the number itself for integers, in both builds
-([decision 0017](../decisions/#0017-one-fast-hash-for-both-builds)); a small dense set of
+multiply 64-bit integers, which JavaScript does by hand, so `config.nims` picks murmur for strings
+and the number itself for integers, in the JavaScript build only
+([decision 0027](../decisions/#0027-fast-hashes-for-the-javascript-build-only)); a small dense set of
 integers is still faster as a `seq` of marks (`inheritCrossedDirections` in
 `layout/compound.nim`). And a JavaScript built-in beats its port: `jsString`, Number::toString,
 calls the engine's `String(x)` in the JavaScript build. Even murmur is slow on a key looked up
 millions of times, as Nim's JavaScript copies the string to hash it: such a table is keyed by
-`StrKey` of `js.nim`, whose hash reads the bytes in place (the same number, so the same order).
+`StrKey` of `js.nim`, whose hash reads the bytes in place (the same number as murmur).
 A `g` regex walked to its end (`matches`, `match`, `replace`) with capture groups takes time in
 the square of the number of matches in the regex library, so `match`, which reads only the
 whole text, gets a pattern without groups (`RE_TOKEN_TEXT` in `diagrams/gantt/dates.nim`); this

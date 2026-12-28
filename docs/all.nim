@@ -85,4 +85,5 @@ import devlog/nim_in_diagrams
 import devlog/nimaki_and_nimaid
 import devlog/nimaid_timed_again
 import devlog/what_next_for_speed
+import devlog/js_only_hashes
 import devlog/an_adversarial_review
